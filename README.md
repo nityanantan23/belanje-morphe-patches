@@ -36,7 +36,7 @@ Use the original supported APK, not a previously patched APK. The supplied file 
 Requirements: Python 3.9+, JDK 21+, Android SDK platform/build-tools, javac and jar.
 
 ```sh
-python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.2.mpp
+python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.3.mpp
 node tests/ui.test.cjs
 ```
 
@@ -64,3 +64,15 @@ The optional Apktool builder is retained from the first release but generates th
 ## License
 
 GPL-3.0; see LICENSE and NOTICE. Third-party experimental patch, not an official Belanje or Morphe release. No personal QR image, bank details or original APK is included.
+
+### Startup regression test
+
+Beta.3 fixes unsafe register allocation in the earlier UI injector. New locals are placed before the original registers so outgoing function arguments and VM metadata keep their correct positions.
+
+With `hermes-dec==0.1.8` and Hermes v0.13.0 (HBC96) built from upstream commit `4b3bf912cc0f705b51b71ce1a5b8bd79b93a451b`:
+
+```sh
+python tests/hermes_registers.py /path/to/hermes /path/to/hermesc
+```
+
+This executes a compiled fixture through the production injector and checks calls with five arguments, return values, exceptions, and cached initialization. The previous register layout reproduces a runtime TypeError; the corrected layout passes. This is a Hermes VM regression test, not Android device validation.

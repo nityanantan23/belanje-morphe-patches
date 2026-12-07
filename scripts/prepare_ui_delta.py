@@ -9,8 +9,8 @@ from hermes_dec.parsers.hbc_bytecode_parser import parse_hbc_bytecode
 ROOT=Path(__file__).resolve().parents[1]
 BASE_SHA='39583ecec5b86d9433aed9158f0261d17435d5d19ae8a2932a10000e5df91158'
 
-def prepare(original):
-    assert hashlib.sha256(original).hexdigest()==BASE_SHA, 'Unsupported original bundle'
+def prepare(original, *, expected_sha=BASE_SHA, targets=None, payload_override=None):
+    assert hashlib.sha256(original).hexdigest()==expected_sha, 'Unsupported original bundle'
     r=HBCReader();r.read_whole_file(BytesIO(original))
     assert r.header.version==96
     byname={inst.name:(opcode,inst) for opcode,inst in r.parser_module._opcode_to_instruction.items()}
@@ -18,21 +18,22 @@ def prepare(original):
         opcode,inst=byname[name];s=inst.structure()
         for i,value in enumerate(args):setattr(s,'arg'+str(i+1),value)
         return bytes([opcode])+bytes(s)
-    payload=(ROOT/'ui/nity-mods.js').read_text().encode('ascii','backslashreplace').decode()
+    payload=(ROOT/'ui/nity-mods.js').read_text() if payload_override is None else payload_override
+    payload=payload.encode('ascii','backslashreplace').decode()
     sources=[payload.encode('ascii'),b'__NITY_MODS_2__']
     st=128+r.header.functionCount*16
     r.file_buffer=BytesIO(original);r.file_buffer.seek(st)
     kind_start=st;r.read_string_kinds();r.read_identifier_hashes();r.read_small_string_table()
     small_end=r.file_buffer.tell();r.read_overflow_string_table();overflow_end=r.file_buffer.tell()
     storage_start=overflow_end;storage_end=storage_start+r.header.stringStorageSize
-    assert r.string_kinds[-1].name=='String'
+    append_kind=r.string_kinds[-1].name!='String'
     small_entries=[];overflow_entries=[];storage=bytearray()
     for i,source in enumerate(sources):
         small_entries.append(struct.pack('<I',((r.header.overflowStringCount+i)<<1)|(255<<24)))
         overflow_entries.append(struct.pack('<II',r.header.stringStorageSize+len(storage),len(source)))
         storage.extend(source)
     storage.extend(bytes(-len(storage)%4))
-    insertions=[(small_end,b''.join(small_entries)),(overflow_end,b''.join(overflow_entries)),(storage_end,bytes(storage))]
+    insertions=([(kind_start+r.header.stringKindCount*4,struct.pack('<I',len(sources)))] if append_kind else [])+[(small_end,b''.join(small_entries)),(overflow_end,b''.join(overflow_entries)),(storage_end,bytes(storage))]
     def mapped(pos):return pos+sum(len(data) for at,data in insertions if at<=pos)
     segments=[];body=bytearray();previous=0
     for at,data in insertions:
@@ -51,15 +52,15 @@ def prepare(original):
         if kind is not None:
             for ins in parsed:
                 if ins.inst.name=='Ret':
-                    a=header.frameSize;b=a+1;c=a+2;d=a+3
-                    init=emit('TryGetById',d,a,header.highestReadCacheIndex+1,21465)+\
+                    a=0;b=1;c=2;d=3
+                    init=emit('TryGetById',d,a,header.highestReadCacheIndex+1,r.strings.index('eval'))+\
                         emit('LoadConstStringLongIndex',c,r.header.stringCount)+emit('Call2',b,d,a,c)
                     jump_size=byname['JmpTrue'][1].binary_size
                     extra[ins.original_pos]=emit('GetGlobalObject',a)+\
                         emit('LoadConstStringLongIndex',c,r.header.stringCount+1)+emit('GetByVal',b,a,c)+\
                         emit('JmpTrue',jump_size+len(init),b)+init+\
                         emit('GetById',b,b,header.highestReadCacheIndex+2,r.strings.index(kind))+\
-                        emit('Call2',ins.arg1,b,a,ins.arg1)
+                        emit('Call2',ins.arg1+4,b,a,ins.arg1+4)
         current=[i.inst.name for i in parsed]
         def positions():
             mapping={};at=0
@@ -83,14 +84,22 @@ def prepare(original):
         for ins,name in zip(parsed,current):
             result.extend(extra.get(ins.original_pos,b''))
             args=[getattr(ins,'arg'+str(i)) for i in range(1,7) if hasattr(ins,'arg'+str(i))]
+            # Add locals at the beginning, keeping outgoing call arguments at
+            # the end of the expanded frame. The final six slots are VM metadata.
+            if kind is not None:
+                for index,operand in enumerate(ins.inst.operands):
+                    if operand.operand_type.name.startswith('Reg'):
+                        args[index]+=4
             if re.search(r'<Addr(8|32):',repr(ins)):
                 args[0]=pos[ins.original_pos+ins.arg1]-len(result)
             result.extend(emit(name,*args))
         return bytes(result),pos,4 if kind is not None else 0
     modified={}
-    for fid,kind in [(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium'),(30845,'limit')]:
+    default_targets=targets is None
+    if default_targets:targets=[(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium'),(30845,'limit')]
+    for fid,kind in targets:
         modified[fid]=edit(fid,kind=kind)
-    modified[64298]=edit(64298,insert_at=198)
+    if default_targets:modified[64298]=edit(64298,insert_at=198)
     append=bytearray();new_locations={}
     append_start=len(body)
     for fid,(code,positions,frames) in modified.items():
@@ -125,11 +134,13 @@ def prepare(original):
     head=r.get_header_reader(96).from_buffer_copy(bytes(r.header))
     head.fileLength=len(body);head.stringCount+=len(sources);head.overflowStringCount+=len(sources)
     head.stringStorageSize+=len(storage);head.debugInfoOffset=mapped(head.debugInfoOffset)
+    if append_kind:head.stringKindCount+=1
     write(0,bytes(head))
     lastkind=kind_start+(r.header.stringKindCount-1)*4
     count=struct.unpack_from('<I',original,lastkind)[0]
-    assert count>>31==0
-    write(lastkind,struct.pack('<I',count+len(sources)))
+    if not append_kind:
+        assert count>>31==0
+        write(lastkind,struct.pack('<I',count+len(sources)))
     write(len(body)-20,hashlib.sha1(body[:-20]).digest())
     target=bytes(body)
     # Delta stores original-file copy spans, custom insertions, and changed metadata.

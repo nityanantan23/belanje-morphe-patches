@@ -1,8 +1,7 @@
-Nity Mods 0.2.0-beta.2 enables both local Personal and Business plans.
+Nity Mods 0.2.0-beta.3 fixes unsafe Hermes register allocation in beta.1/beta.2.
 
-- Effective local plan is both; premium, personal, business and combined flags are enabled by default.
-- Local feature gates are disabled and usePlanLimit returns an unlimited cap, with no local blocked/upgrade message.
-- One reversible switch in More → Nity Mods controls these changes.
-- Existing DuitNow QR storage, reminder controls and Bill Splits QR shortcut are included. WhatsApp sharing stays unchanged.
+- Injected code now uses four new local registers at the beginning of each frame.
+- All original register operands are rebased, preserving outgoing argument and VM metadata positions.
+- Keeps combined Personal + Business local flags, unlimited local caps, saved DuitNow QR and integrated controls.
 
-This does not create a paid subscription or change purchase records, server permissions, or backend quotas. Device testing is pending. Requires the exact Belanje 5.7.0 (151) bundle and matching APK splits. Enable pre-release for this repository in Morphe or load the MPP manually.
+Repatch the original Belanje 5.7.0 (151) APK with this version; do not patch an already modified APK. Server permissions and backend quotas remain unchanged. Android phone validation is still required.

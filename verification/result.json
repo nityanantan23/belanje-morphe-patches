@@ -18,8 +18,10 @@
     }
   ],
   "runtimeTested": false,
-  "mppSha256": "7f32d6ef491bebde92290b6862259c8c5b93b1918d7dc1ba9f4ab9b9c3289555",
+  "mppSha256": "a30a948375f39468f68416afa47e2446f91df056436f1b07b1c6dc0576acc5d6",
   "uiTests": "pass: More section, inline reminder/bill controls, WhatsApp handler preserved, premium flags reversible, original purchase/expiry data preserved",
-  "hermesChecks": "pass: original string prefix preserved; exactly five intended function bodies changed; valid branches, offsets and footer hash",
-  "installationStatus": "requires full matching APK split set; no Android device connected"
+  "hermesChecks": "pass: six intended functions changed; original strings preserved; valid branches and footer; APK asset matches generated bundle",
+  "installationStatus": "Android phone validation pending; earlier beta.2 startup failure reported by user",
+  "version": "0.2.0-beta.3",
+  "hermesVmRegression": "pass: upstream Hermes v0.13.0 executes calls, arguments, wrapper returns, exceptions and cached initialization; previous register layout reproduces TypeError"
 }
