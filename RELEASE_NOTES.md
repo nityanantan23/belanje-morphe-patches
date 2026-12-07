@@ -1,9 +1,8 @@
-Nity Mods 0.2 beta moves QR controls into the existing app UI.
+Nity Mods 0.2.0-beta.2 enables both local Personal and Business plans.
 
-- More → Nity Mods: saved DuitNow QR, reminder defaults, bill-split display settings, local premium flags and About.
-- Upload, preview, change and remove a local QR image.
-- Inline QR switch inside the existing payment reminder composer; no extra sharing popup.
-- QR shortcut inside Bill Splits; original Share via WhatsApp behavior preserved.
-- Local premium feature flags enabled by default and individually reversible through the menu. Subscription, expiry, purchase actions and server permissions remain unchanged.
+- Effective local plan is both; premium, personal, business and combined flags are enabled by default.
+- Local feature gates are disabled and usePlanLimit returns an unlimited cap, with no local blocked/upgrade message.
+- One reversible switch in More → Nity Mods controls these changes.
+- Existing DuitNow QR storage, reminder controls and Bill Splits QR shortcut are included. WhatsApp sharing stays unchanged.
 
-Experimental: source/UI-tree, bytecode and build checks pass; phone testing is pending. Requires the exact original Belanje 5.7.0 (151) bundle and a complete matching APK set. Enable pre-release for this repository source in Morphe Manager, or load the MPP manually.
+This does not create a paid subscription or change purchase records, server permissions, or backend quotas. Device testing is pending. Requires the exact Belanje 5.7.0 (151) bundle and matching APK splits. Enable pre-release for this repository in Morphe or load the MPP manually.

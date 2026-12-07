@@ -22,7 +22,7 @@ def main():
     parser.add_argument('--desktop-jar', type=Path)
     parser.add_argument('--java', default=os.environ.get('JAVA_HOME', '') + '/bin/java' if os.environ.get('JAVA_HOME') else shutil.which('java'))
     parser.add_argument('--kotlin-lib-dir', type=Path)
-    parser.add_argument('--version', default='0.2.0-beta.1')
+    parser.add_argument('--version', default='0.2.0-beta.2')
     parser.add_argument('--repository', default='nityanantan23/belanje-morphe-patches')
     args = parser.parse_args()
     manifest_path=ROOT/'patches/src/main/resources/belanje/nity-ui.manifest.json'

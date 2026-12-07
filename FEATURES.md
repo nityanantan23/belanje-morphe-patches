@@ -11,7 +11,7 @@ This is a practical feature catalog for the supplied Belanje 5.7.0 (151) APK. It
 | Payment reminders | QR row and attachment switch inside the existing composer; no additional sharing dialog |
 | Reminder defaults | Show/hide QR controls; remember whether to attach the saved QR |
 | Bill splits | Inline shortcut to the QR manager; show/hide setting; original WhatsApp share handler preserved |
-| Local premium flags | Toggle client-side `isPremium`, personal/business/both feature flags, `enforcePlanGates` and `canAccess`; enabled by default as requested |
+| Local premium flags | Effective local `both` plan, all Personal/Business premium flags, disabled feature gates, and unlimited local plan caps; enabled by default and reversible |
 | About | Patch version, compatibility and testing status |
 | Persistence | QR in private no-backup app storage; settings in local app preferences |
 

@@ -36,7 +36,7 @@ Use the original supported APK, not a previously patched APK. The supplied file 
 Requirements: Python 3.9+, JDK 21+, Android SDK platform/build-tools, javac and jar.
 
 ```sh
-python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.1.mpp
+python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.2.mpp
 node tests/ui.test.cjs
 ```
 

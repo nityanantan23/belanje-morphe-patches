@@ -19,7 +19,6 @@ def prepare(original):
         for i,value in enumerate(args):setattr(s,'arg'+str(i+1),value)
         return bytes([opcode])+bytes(s)
     payload=(ROOT/'ui/nity-mods.js').read_text().encode('ascii','backslashreplace').decode()
-    names=['more','reminder','bill','premium']
     sources=[payload.encode('ascii'),b'__NITY_MODS_2__']
     st=128+r.header.functionCount*16
     r.file_buffer=BytesIO(original);r.file_buffer.seek(st)
@@ -89,7 +88,7 @@ def prepare(original):
             result.extend(emit(name,*args))
         return bytes(result),pos,4 if kind is not None else 0
     modified={}
-    for fid,kind in [(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium')]:
+    for fid,kind in [(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium'),(30845,'limit')]:
         modified[fid]=edit(fid,kind=kind)
     modified[64298]=edit(64298,insert_at=198)
     append=bytearray();new_locations={}

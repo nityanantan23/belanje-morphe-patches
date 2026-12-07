@@ -102,7 +102,7 @@
       text('The existing Share via WhatsApp action keeps its current behavior.',c,{color:c.muted,fontSize:13,marginTop:18}));
     if(page==='premium')return h(N.View,null,
       text('Local premium flags',c,{fontSize:23,fontWeight:'700',marginBottom:14}),
-      toggle('Enable local premium flags','Adjust client-side feature gates in this patched build.','premiumFlags',c),
+      toggle('Personal + Business premium','Enable both local plans and remove local plan caps.','premiumFlags',c),
       text('This changes local feature flags only. It does not create a subscription, alter purchase records, or increase server-enforced quotas.',c,{color:c.muted,fontSize:14,lineHeight:21,marginTop:18}));
     return h(N.View,null,text('Nity Mods',c,{fontSize:25,fontWeight:'700'}),
       text('Version 0.2.0 beta · Belanje 5.7.0 (151)',c,{color:c.muted,marginTop:8}),
@@ -186,9 +186,15 @@
   function premium(plan) {
     var enabled=R.useSyncExternalStore(subscribe,function(){return config.premiumFlags;},function(){return config.premiumFlags;});
     if(!enabled||!plan||typeof plan!=='object')return plan;
-    return Object.assign({},plan,{isPremium:true,isPersonal:true,isBusiness:true,isBoth:true,enforcePlanGates:false,canAccess:function(){return true;}});
+    return Object.assign({},plan,{plan:'both',isPremium:true,isPersonal:true,isBusiness:true,isBoth:true,enforcePlanGates:false,canAccess:function(){return true;}});
   }
-  g.__NITY_MODS_2__={more:more,reminder:reminder,bill:bill,premium:premium,bridge:bridge,config:config,
+  function limit(value) {
+    var enabled=R.useSyncExternalStore(subscribe,function(){return config.premiumFlags;},function(){return config.premiumFlags;});
+    if(!enabled||!value||typeof value!=='object')return value;
+    // Belanje represents an unlimited client-side cap as null.
+    return Object.assign({},value,{blocked:false,limit:null,message:null});
+  }
+  g.__NITY_MODS_2__={limit:limit,more:more,reminder:reminder,bill:bill,premium:premium,bridge:bridge,config:config,
     _test:{addBefore:addBefore,plain:plain,notify:notify,MoreSection:MoreSection,InlineQr:InlineQr,Manager:Manager}};
   bridge('state').catch(function(){});
   return g.__NITY_MODS_2__;
