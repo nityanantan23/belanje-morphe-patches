@@ -21,8 +21,8 @@ private const val HOOK = "Lapp/belanje/qr/ReminderQr;"
 
 @Suppress("unused")
 val reminderQrPatch = patch(
-    name = "DuitNow QR payment reminders",
-    description = "Upload, change or remove a local DuitNow QR image and optionally attach it when sharing a payment reminder.",
+    name = "Nity Mods",
+    description = "Integrated Nity Mods menus, saved DuitNow QR controls and local premium feature flags.",
     default = true
 ) {
     compatibleWith(Compatibility(
@@ -84,59 +84,3 @@ val reminderQrPatch = patch(
     }
 }
 
-private object BundleEditor {
-    private fun hash(kind: String, bytes: ByteArray) = MessageDigest.getInstance(kind).digest(bytes)
-    private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.toInt() and 255) }
-    private fun unhex(text: String) = text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-    fun patch(data: ByteArray): ByteArray {
-        val spec = Properties().apply {
-            BundleEditor::class.java.getResourceAsStream("/belanje/patch-spec.properties")!!.use { load(it) }
-        }
-        fun value(key: String) = spec.getProperty(key)!!
-        fun integer(key: String) = value(key).toInt()
-        require(hex(hash("SHA-256", data)) == value("bundleSha256")) {
-            "Unsupported Belanje bundle. This patch supports only the supplied original 5.7.0 (151) build."
-        }
-        val original = unhex(value("originalHex"))
-        val insertion = unhex(value("insertHex"))
-        val oldOffset = integer("codeOffset")
-        val split = integer("insertOffset")
-        require(data.copyOfRange(oldOffset, oldOffset + original.size).contentEquals(original))
-        val code = original.copyOfRange(0, split) + insertion + original.copyOfRange(split, original.size)
-        fun relocated(pos: Int) = pos + if (pos >= split) insertion.size else 0
-        value("branches").split(',').forEach { item ->
-            val b = item.split(':').map(String::toInt)
-            val pos = relocated(b[0])
-            val delta = relocated(b[2]) - pos
-            val width = b[1]
-            if (width == 1) require(delta in -128..127)
-            repeat(width) { code[pos + 1 + it] = (delta shr (8 * it)).toByte() }
-        }
-        fun align4(n: Int) = (n + 3) and -4
-        val newOffset = align4(data.size - 20)
-        val infoOffset = align4(newOffset + code.size)
-        val handlers = value("exceptionHandlers").split(',').map { it.split(':').map(String::toInt) }
-        val result = data.copyOf(infoOffset + 4 + handlers.size * 12 + 20)
-        result.fill(0, data.size - 20)
-        code.copyInto(result, newOffset)
-        val bytes = ByteBuffer.wrap(result).order(ByteOrder.LITTLE_ENDIAN)
-        bytes.putInt(infoOffset, handlers.size)
-        handlers.forEachIndexed { index, item ->
-            item.forEachIndexed { field, position ->
-                bytes.putInt(infoOffset + 4 + index * 12 + field * 4, relocated(position))
-            }
-        }
-        val header = integer("headerOffset")
-        val first = bytes.getInt(header)
-        val second = bytes.getInt(header + 4)
-        val third = bytes.getInt(header + 8)
-        require((first and 0x1ffffff) == oldOffset && (second and 0x7fff) == original.size)
-        require(newOffset < (1 shl 25) && infoOffset < (1 shl 25))
-        bytes.putInt(header, (first and 0x1ffffff.inv()) or newOffset)
-        bytes.putInt(header + 4, (second and 0x7fff.inv()) or code.size)
-        bytes.putInt(header + 8, (third and 0x1ffffff.inv()) or infoOffset)
-        bytes.putInt(32, result.size)
-        hash("SHA-1", result.copyOfRange(0, result.size - 20)).copyInto(result, result.size - 20)
-        return result
-    }
-}

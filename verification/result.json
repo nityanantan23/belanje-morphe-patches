@@ -4,7 +4,7 @@
   "packageVersion": "5.7.0",
   "isMount": false,
   "appliedPatches": [
-    "DuitNow QR payment reminders"
+    "Nity Mods"
   ],
   "failedPatches": [],
   "stepResults": [
@@ -18,15 +18,8 @@
     }
   ],
   "runtimeTested": false,
-  "installationStatus": "Requires complete ABI/density split APK set; supplied input is base only.",
-  "features": [
-    "Upload/change/remove saved DuitNow QR image",
-    "Optional image attachment with existing reminder text",
-    "Android share menu"
-  ],
-  "expoDownloadedUpdatesDisabled": true,
-  "hermesChecks": "Independent parser: one of 68771 function bodies changed, strings preserved, branches and exception handlers valid, footer hash valid; Python and Morphe results identical.",
-  "mppSha256": "513e0b1adcffec71e0909db6dd3a298594d7880844e90c8b52deb25623a04a97",
-  "repository": "https://github.com/nityanantan23/belanje-morphe-patches"
+  "mppSha256": "7f32d6ef491bebde92290b6862259c8c5b93b1918d7dc1ba9f4ab9b9c3289555",
+  "uiTests": "pass: More section, inline reminder/bill controls, WhatsApp handler preserved, premium flags reversible, original purchase/expiry data preserved",
+  "hermesChecks": "pass: original string prefix preserved; exactly five intended function bodies changed; valid branches, offsets and footer hash",
+  "installationStatus": "requires full matching APK split set; no Android device connected"
 }
-

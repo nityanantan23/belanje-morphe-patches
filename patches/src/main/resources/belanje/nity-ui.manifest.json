@@ -1,0 +1,12 @@
+{
+  "uiSha256": "208215537e5961bace71a2735d35981c6d54514f4415401f7f794edeece8e1d6",
+  "deltaSha256": "e1da5b8bf80cc1a05998422ff3bec85ce0da97ac7122fb21bfc08bdd60b92720",
+  "targetSha256": "c03734e7b36cdffd7d6e91b37734e04663538a1460c8ae50051963bf7a6d532d",
+  "changedFunctions": [
+    59587,
+    64292,
+    51436,
+    25831,
+    64298
+  ]
+}

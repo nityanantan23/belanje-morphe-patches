@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T11:01:00.751005Z",
-  "description": "Saved DuitNow QR attachments for Belanje 5.7.0 payment reminders. Experimental; phone testing pending.",
-  "download_url": "https://github.com/nityanantan23/belanje-morphe-patches/releases/download/v0.1.0/patches-0.1.0.mpp",
+  "created_at": "2026-12-07T11:34:34.636796Z",
+  "description": "Nity Mods: integrated QR controls, saved QR menus and local premium feature flags. Experimental; phone testing pending.",
+  "download_url": "https://github.com/nityanantan23/belanje-morphe-patches/releases/download/v0.2.0-beta.1/patches-0.2.0-beta.1.mpp",
   "signature_download_url": "",
-  "version": "0.1.0"
+  "version": "0.2.0-beta.1"
 }

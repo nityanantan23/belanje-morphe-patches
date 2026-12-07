@@ -50,6 +50,9 @@ jobs:
           --repository "$GITHUB_REPOSITORY"
           --out "patches/build/libs/patches-$PATCH_VERSION.mpp"
 
+      - name: Verify React Native UI behavior
+        run: node tests/ui.test.cjs
+
       - name: Save build artifacts
         uses: actions/upload-artifact@v6
         with:
@@ -66,8 +69,10 @@ jobs:
           PATCH_VERSION: ${{ steps.version.outputs.value }}
         run: |
           if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            FLAGS=()
+            if [[ "$PATCH_VERSION" == *-* ]]; then FLAGS+=(--prerelease); fi
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --title "Belanje Reminder QR $PATCH_VERSION" --notes-file RELEASE_NOTES.md
+              --verify-tag --title "Nity Mods $PATCH_VERSION" --notes-file RELEASE_NOTES.md "${FLAGS[@]}"
           fi
           gh release upload "$GITHUB_REF_NAME" "patches/build/libs/patches-$PATCH_VERSION.mpp" \
             --repo "$GITHUB_REPOSITORY" --clobber
@@ -80,8 +85,10 @@ jobs:
           cp patches-bundle.json "$RUNNER_TEMP/patches-bundle.json"
           cp patches-list.json "$RUNNER_TEMP/patches-list.json"
           git restore patches-bundle.json patches-list.json
-          git fetch origin main
-          git checkout -B morphe-release-metadata origin/main
+          METADATA_BRANCH=main
+          if [[ "$PATCH_VERSION" == *-* ]]; then METADATA_BRANCH=dev; fi
+          git fetch origin "$METADATA_BRANCH"
+          git checkout -B morphe-release-metadata "origin/$METADATA_BRANCH"
           cp "$RUNNER_TEMP/patches-bundle.json" patches-bundle.json
           cp "$RUNNER_TEMP/patches-list.json" patches-list.json
           git config user.name 'github-actions[bot]'
@@ -89,5 +96,5 @@ jobs:
           git add patches-bundle.json patches-list.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish Morphe metadata for v$PATCH_VERSION"
-            git push origin HEAD:main
+            git push origin "HEAD:$METADATA_BRANCH"
           fi

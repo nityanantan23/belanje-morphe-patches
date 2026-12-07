@@ -1,231 +1,102 @@
 package app.belanje.qr;
-
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.*;
+import android.graphics.*;
 import android.net.Uri;
-import android.view.View;
-import android.widget.CheckBox;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
+import java.io.*;
 import java.lang.reflect.Method;
 import java.util.UUID;
+import org.json.JSONObject;
 
-/** Native UI used only by the tagged payment-reminder share call. No network access. */
+/** Storage/attachment bridge. All settings UI is rendered inside React Native. */
 public final class ReminderQr {
-    public static final String MARKER = "DuitNow QR";
-    private static final int PICK_QR = 61327;
-    private static final int MAX_BYTES = 12 * 1024 * 1024;
-    private static final String PREFS = "belanje_reminder_qr_patch";
-    private ReminderQr() {}
-
-    private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    private static final int PICK_QR=61327, MAX_BYTES=12*1024*1024;
+    private static Object pendingPromise;
+    private static SharedPreferences prefs(Context c){return c.getSharedPreferences("belanje_reminder_qr_patch",0);}
+    private static File qrFile(Context c){return new File(c.getNoBackupFilesDir(),"belanje-reminder-qr.png");}
+    private static Object get(Object map,String key)throws Exception{
+        Class<?> type=Class.forName("com.facebook.react.bridge.ReadableMap");
+        if(!Boolean.TRUE.equals(type.getMethod("hasKey",String.class).invoke(map,key)))return null;
+        return type.getMethod("getString",String.class).invoke(map,key);
     }
-
-    private static File qrFile(Context c) {
-        return new File(c.getNoBackupFilesDir(), "belanje-reminder-qr.png");
+    private static void resolve(Object promise,Context c){
+        if(promise==null)return;
+        try{
+            JSONObject state=new JSONObject();
+            File qr=qrFile(c);
+            state.put("uri",qr.isFile()?Uri.fromFile(qr).toString():JSONObject.NULL);
+            for(String key:new String[]{"includeReminder","reminderControls","billControls","premiumFlags"})
+                state.put(key,prefs(c).getBoolean(key,true));
+            Object map=Class.forName("com.facebook.react.bridge.Arguments").getMethod("createMap").invoke(null);
+            Method put=Class.forName("com.facebook.react.bridge.WritableMap").getMethod("putString",String.class,String.class);
+            put.invoke(map,"action","sharedAction");put.invoke(map,"nityState",state.toString());
+            Class.forName("com.facebook.react.bridge.Promise").getMethod("resolve",Object.class).invoke(promise,map);
+        }catch(Exception e){reject(promise,"Could not read Nity Mods settings.");}
     }
-
-    /** Returns false for every untagged share so the original method handles it. */
-    public static boolean intercept(Object module, Object content, Object promise) {
-        boolean tagged = false;
-        try {
-            if (content == null) return false;
-            Class<?> map = Class.forName("com.facebook.react.bridge.ReadableMap");
-            Method hasKey = map.getMethod("hasKey", String.class);
-            Method getString = map.getMethod("getString", String.class);
-            if (!Boolean.TRUE.equals(hasKey.invoke(content, "title"))
-                    || !MARKER.equals(getString.invoke(content, "title"))) return false;
-            tagged = true;
-            String message = (String) getString.invoke(content, "message");
-            Object context = module.getClass().getMethod("getReactApplicationContext").invoke(module);
-            final Activity activity = (Activity) context.getClass().getMethod("getCurrentActivity").invoke(context);
-            if (activity == null || activity.isFinishing()) {
-                reject(promise, "Open Belanje before sharing a reminder.");
+    private static void reject(Object p,String message){
+        if(p==null)return;
+        try{Class.forName("com.facebook.react.bridge.Promise").getMethod("reject",String.class,String.class)
+            .invoke(p,"E_NITY_MODS",message);}catch(Exception ignored){}
+    }
+    public static boolean intercept(Object module,Object content,Object promise){
+        boolean tagged=false;
+        try{
+            if(content==null)return false;
+            String title=(String)get(content,"title");
+            if(!"NITY_MODS_V2".equals(title)&&!"DuitNow QR".equals(title))return false;
+            tagged=true;
+            Object context=module.getClass().getMethod("getReactApplicationContext").invoke(module);
+            Activity a=(Activity)context.getClass().getMethod("getCurrentActivity").invoke(context);
+            if(a==null||a.isFinishing()){reject(promise,"Open Belanje to continue.");return true;}
+            String message=(String)get(content,"message");
+            if("DuitNow QR".equals(title)){
+                final String text=message==null?"":message;
+                a.runOnUiThread(()->{try{share(a,text,prefs(a).getBoolean("includeReminder",true)&&qrFile(a).isFile());resolve(promise,a);}
+                    catch(Exception e){reject(promise,"Could not share the payment reminder.");}});
                 return true;
             }
-            final String text = message == null ? "" : message;
-            activity.runOnUiThread(() -> show(activity, text));
-            // Match React Native Share's result shape without a compile-time React dependency.
-            Object result = Class.forName("com.facebook.react.bridge.Arguments")
-                    .getMethod("createMap").invoke(null);
-            Class.forName("com.facebook.react.bridge.WritableMap")
-                    .getMethod("putString", String.class, String.class)
-                    .invoke(result, "action", "sharedAction");
-            Class.forName("com.facebook.react.bridge.Promise")
-                    .getMethod("resolve", Object.class).invoke(promise, result);
-            return true;
-        } catch (Exception e) {
-            if (!tagged) return false;
-            // Do not silently send a text-only reminder after a tagged share fails.
-            reject(promise, "Could not open the reminder QR options.");
-            return true;
-        }
-    }
-
-    private static void reject(Object promise, String text) {
-        try {
-            Class.forName("com.facebook.react.bridge.Promise")
-                    .getMethod("reject", String.class, String.class)
-                    .invoke(promise, "E_REMINDER_QR", text);
-        } catch (Exception ignored) { }
-    }
-
-    private static int dp(Context c, int value) {
-        return Math.round(value * c.getResources().getDisplayMetrics().density);
-    }
-
-    private static void show(Activity a, String message) {
-        if (a.isFinishing() || a.isDestroyed()) return;
-        File file = qrFile(a);
-        boolean saved = file.isFile();
-        LinearLayout body = new LinearLayout(a);
-        body.setOrientation(LinearLayout.VERTICAL);
-        int padding = dp(a, 20);
-        body.setPadding(padding, padding / 2, padding, padding / 2);
-        TextView description = new TextView(a);
-        description.setText(saved ? "Your saved DuitNow QR will be attached as an image."
-                : "Upload your bank or e-wallet DuitNow QR to include it with reminders.");
-        body.addView(description);
-        if (saved) {
-            ImageView image = new ImageView(a);
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inSampleSize = 2;
-            image.setImageBitmap(BitmapFactory.decodeFile(file.getPath(), options));
-            image.setAdjustViewBounds(true);
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setContentDescription("Saved DuitNow QR preview");
-            body.addView(image, new LinearLayout.LayoutParams(-1, dp(a, 200)));
-        }
-        CheckBox include = new CheckBox(a);
-        include.setText("Include DuitNow QR");
-        include.setEnabled(saved);
-        include.setChecked(saved && prefs(a).getBoolean("include", true));
-        body.addView(include);
-        TextView preview = new TextView(a);
-        preview.setText(message);
-        preview.setTextIsSelectable(true);
-        preview.setPadding(0, dp(a, 8), 0, dp(a, 12));
-        body.addView(preview);
-        TextView upload = action(a, saved ? "Change QR image" : "Upload QR image");
-        body.addView(upload);
-        TextView remove = null;
-        if (saved) {
-            remove = action(a, "Remove saved QR");
-            body.addView(remove);
-        }
-        ScrollView scroll = new ScrollView(a);
-        scroll.addView(body);
-        AlertDialog dialog = new AlertDialog.Builder(a)
-                .setTitle("Payment reminder")
-                .setView(scroll)
-                .setPositiveButton("Share reminder", null)
-                .setNegativeButton("Cancel", null).create();
-        upload.setOnClickListener(v -> {
-            prefs(a).edit().putBoolean("include", include.isChecked() || !saved).apply();
-            dialog.dismiss();
-            pick(a, message);
-        });
-        if (remove != null) remove.setOnClickListener(v -> {
-            new AlertDialog.Builder(a).setTitle("Remove saved QR?")
-                    .setMessage("Future reminders can be shared as text only, or you can upload another QR.")
-                    .setPositiveButton("Remove", (d, which) -> {
-                        if (file.delete() || !file.exists()) {
-                            File[] shared = new File(a.getCacheDir(), "belanje-reminder-qr").listFiles();
-                            if (shared != null) for (File copy : shared) {
-                                Uri uri = new Uri.Builder().scheme("content")
-                                        .authority(a.getPackageName() + ".SharingFileProvider")
-                                        .appendPath("cached_expo_files").appendPath("belanje-reminder-qr")
-                                        .appendPath(copy.getName()).build();
-                                a.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                                copy.delete();
-                            }
-                            prefs(a).edit().remove("include").apply();
-                            dialog.dismiss();
-                            show(a, message);
-                        } else toast(a, "Could not remove the saved QR.");
-                    }).setNegativeButton("Cancel", null).show();
-        });
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    try {
-                        prefs(a).edit().putBoolean("include", include.isChecked()).apply();
-                        share(a, message, include.isChecked());
-                        dialog.dismiss();
-                    } catch (Exception e) {
-                        toast(a, "Could not share the reminder. Try another app.");
-                    }
-                }));
-        dialog.show();
-    }
-
-    private static TextView action(Activity a, String text) {
-        TextView view = new TextView(a);
-        view.setText(text);
-        view.setTextColor(0xff16705c);
-        view.setTextSize(16);
-        view.setPadding(0, dp(a, 14), 0, dp(a, 14));
-        view.setMinHeight(dp(a, 48));
-        view.setFocusable(true);
-        return view;
-    }
-
-    private static void pick(Activity a, String message) {
-        prefs(a).edit().putString("pending_message", message).commit();
-        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            a.startActivityForResult(picker, PICK_QR);
-        } catch (Exception e) {
-            prefs(a).edit().remove("pending_message").apply();
-            toast(a, "No image picker is available on this device.");
-            show(a, message);
-        }
-    }
-
-    /** Hooked at MainActivity.onActivityResult; other request codes go to its superclass. */
-    public static boolean onActivityResult(Activity a, int request, int result, Intent data) {
-        if (request != PICK_QR || !prefs(a).contains("pending_message")) return false;
-        String message = prefs(a).getString("pending_message", "");
-        prefs(a).edit().remove("pending_message").apply();
-        if (result != Activity.RESULT_OK || data == null || data.getData() == null) {
-            show(a, message);
-            return true;
-        }
-        final Uri uri = data.getData();
-        toast(a, "Loading QR image…");
-        new Thread(() -> {
-            String error = null;
-            try {
-                importImage(a, uri);
-                prefs(a).edit().putBoolean("include", true).apply();
-            } catch (Exception e) {
-                error = e.getMessage() == null ? "Could not read that image." : e.getMessage();
+            JSONObject request=new JSONObject(message);
+            String op=request.optString("op");
+            if("state".equals(op)){resolve(promise,a);return true;}
+            if("settings".equals(op)){
+                JSONObject values=request.optJSONObject("values");
+                SharedPreferences.Editor edit=prefs(a).edit();
+                for(String key:new String[]{"includeReminder","reminderControls","billControls","premiumFlags"})
+                    if(values!=null&&values.has(key))edit.putBoolean(key,values.getBoolean(key));
+                edit.apply();resolve(promise,a);return true;
             }
-            final String problem = error;
-            a.runOnUiThread(() -> {
-                if (problem != null) toast(a, problem);
-                show(a, message);
-            });
-        }, "BelanjeQrImport").start();
+            if("remove".equals(op)){
+                if(qrFile(a).exists()&&!qrFile(a).delete()){reject(promise,"Could not remove saved QR.");return true;}
+                File[] shared=new File(a.getCacheDir(),"belanje-reminder-qr").listFiles();
+                if(shared!=null)for(File f:shared){
+                    Uri uri=new Uri.Builder().scheme("content").authority(a.getPackageName()+".SharingFileProvider")
+                        .appendPath("cached_expo_files").appendPath("belanje-reminder-qr").appendPath(f.getName()).build();
+                    a.revokeUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);f.delete();
+                }
+                resolve(promise,a);return true;
+            }
+            if("upload".equals(op)){
+                synchronized(ReminderQr.class){if(pendingPromise!=null){reject(promise,"An image picker is already open.");return true;}pendingPromise=promise;}
+                prefs(a).edit().putBoolean("pending_qr_upload",true).commit();
+                a.runOnUiThread(()->{try{
+                    a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),PICK_QR);
+                }catch(Exception e){pendingPromise=null;prefs(a).edit().remove("pending_qr_upload").apply();reject(promise,"No image picker is available.");}});
+                return true;
+            }
+            reject(promise,"Unknown Nity Mods action.");return true;
+        }catch(Exception e){if(tagged){reject(promise,"Could not complete the Nity Mods action.");return true;}return false;}
+    }
+    public static boolean onActivityResult(Activity a,int request,int result,Intent data){
+        if(request!=PICK_QR||!prefs(a).getBoolean("pending_qr_upload",false))return false;
+        final Object promise=pendingPromise;pendingPromise=null;
+        prefs(a).edit().remove("pending_qr_upload").apply();
+        if(result!=Activity.RESULT_OK||data==null||data.getData()==null){resolve(promise,a);return true;}
+        Uri uri=data.getData();
+        new Thread(()->{try{importImage(a,uri);prefs(a).edit().putBoolean("includeReminder",true).apply();
+            a.runOnUiThread(()->resolve(promise,a));}catch(Exception e){a.runOnUiThread(()->reject(promise,e.getMessage()==null?"Could not read that image.":e.getMessage()));}},"NityQrImport").start();
         return true;
     }
-
     private static void importImage(Context c, Uri uri) throws Exception {
         byte[] bytes;
         try (InputStream in = c.getContentResolver().openInputStream(uri);
@@ -297,7 +168,4 @@ public final class ReminderQr {
         a.startActivity(chooser);
     }
 
-    private static void toast(Context c, String message) {
-        Toast.makeText(c, message, Toast.LENGTH_LONG).show();
-    }
 }

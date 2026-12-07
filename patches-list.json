@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "patches": [
     {
-      "name": "DuitNow QR payment reminders",
-      "description": "Upload, change or remove a local DuitNow QR image and optionally attach it when sharing a payment reminder.",
+      "name": "Nity Mods",
+      "description": "Integrated Nity Mods menus, saved DuitNow QR controls and local premium feature flags.",
       "default": true,
       "category": null,
       "compatiblePackages": [

@@ -22,9 +22,14 @@ def main():
     parser.add_argument('--desktop-jar', type=Path)
     parser.add_argument('--java', default=os.environ.get('JAVA_HOME', '') + '/bin/java' if os.environ.get('JAVA_HOME') else shutil.which('java'))
     parser.add_argument('--kotlin-lib-dir', type=Path)
-    parser.add_argument('--version', default='0.1.0')
+    parser.add_argument('--version', default='0.2.0-beta.1')
     parser.add_argument('--repository', default='nityanantan23/belanje-morphe-patches')
     args = parser.parse_args()
+    manifest_path=ROOT/'patches/src/main/resources/belanje/nity-ui.manifest.json'
+    ui_manifest=json.loads(manifest_path.read_text())
+    for source,key in [(ROOT/'ui/nity-mods.js','uiSha256'),(manifest_path.parent/'nity-ui.delta.gz','deltaSha256')]:
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=ui_manifest[key]:
+            raise SystemExit('UI source or delta changed. Regenerate using scripts/prepare_ui_delta.py and the original APK.')
     build = ROOT / '.local/mpp-build'
     build.mkdir(parents=True, exist_ok=True)
     log = build / 'build.log'
@@ -64,7 +69,7 @@ def main():
     java = ROOT / 'extensions/extension/src/main/java/app/belanje/qr/ReminderQr.java'
     run([args.java, '--enable-native-access=ALL-UNNAMED', '-cp', str(compiler / '*'),
          'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
-         '-jvm-target', '17', '-classpath', desktop, '-d', patch_classes, kotlin], log)
+         '-jvm-target', '17', '-classpath', desktop, '-d', patch_classes, *sorted(kotlin.parent.glob('*.kt'))], log)
     run(['javac', '-source', '8', '-target', '8', '-encoding', 'UTF-8', '-classpath', android_jar,
          '-d', helper_classes, java], log)
     helper_jar = build / 'helper.jar'
@@ -78,8 +83,8 @@ def main():
          '--output', patch_dex, patch_jar], log)
     output = args.out.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    manifest = (f'Manifest-Version: 1.0\r\nName: Belanje Reminder QR Patches\r\nVersion: {args.version}\r\n'
-                'Description: Local DuitNow QR attachments for payment reminders\r\n'
+    manifest = (f'Manifest-Version: 1.0\r\nName: Nity Mods\r\nVersion: {args.version}\r\n'
+                'Description: Integrated Nity Mods UI, saved QR and local feature flags\r\n'
                 f'Source: https://github.com/{args.repository}\r\n'
                 'Author: nityanantan23\r\nLicense: GPLv3\r\nPatcher-Version: 2.8.2\r\n\r\n')
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as out:
@@ -88,6 +93,7 @@ def main():
             if item.is_file():
                 out.write(item, item.relative_to(patch_classes).as_posix())
         out.writestr('belanje/patch-spec.properties', properties)
+        out.write(ROOT / 'patches/src/main/resources/belanje/nity-ui.delta.gz', 'belanje/nity-ui.delta.gz')
         with zipfile.ZipFile(helper_dex) as z:
             out.writestr('extensions/extension.mpe', z.read('classes.dex'))
         with zipfile.ZipFile(patch_dex) as z:
@@ -114,7 +120,7 @@ def main():
          'util.PatchListGeneratorKt', output], log, cwd=ROOT / 'patches')
     metadata = {
         'created_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-        'description': 'Saved DuitNow QR attachments for Belanje 5.7.0 payment reminders. Experimental; phone testing pending.',
+        'description': 'Nity Mods: integrated QR controls, saved QR menus and local premium feature flags. Experimental; phone testing pending.',
         'download_url': f'https://github.com/{args.repository}/releases/download/v{args.version}/{output.name}',
         'signature_download_url': '',
         'version': args.version,

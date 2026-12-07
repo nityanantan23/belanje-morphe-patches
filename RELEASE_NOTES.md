@@ -1,11 +1,9 @@
-Adds a local DuitNow QR image to Belanje payment reminders:
+Nity Mods 0.2 beta moves QR controls into the existing app UI.
 
-- Upload a bank/e-wallet QR from Android's document picker and reuse it later.
-- Change or remove the saved QR.
-- Choose whether to attach the QR alongside the existing reminder text in Android's share menu.
+- More → Nity Mods: saved DuitNow QR, reminder defaults, bill-split display settings, local premium flags and About.
+- Upload, preview, change and remove a local QR image.
+- Inline QR switch inside the existing payment reminder composer; no extra sharing popup.
+- QR shortcut inside Bill Splits; original Share via WhatsApp behavior preserved.
+- Local premium feature flags enabled by default and individually reversible through the menu. Subscription, expiry, purchase actions and server permissions remain unchanged.
 
-Supports the supplied Belanje 5.7.0 (151) Hermes bundle only. Patch application and bytecode checks pass; phone testing is pending. A complete original APK set is required because the supplied APK is a base-only split package.
-
-The patched build disables downloaded Expo JavaScript updates to preserve the modified bundled logic. This is a third-party experimental patch, not an official Belanje or Morphe release. No personal QR, bank details, or original APK is included.
-
-Add `https://github.com/nityanantan23/belanje-morphe-patches` as a patch source in Morphe Manager, or use the release MPP in Morphe Desktop.
+Experimental: source/UI-tree, bytecode and build checks pass; phone testing is pending. Requires the exact original Belanje 5.7.0 (151) bundle and a complete matching APK set. Enable pre-release for this repository source in Morphe Manager, or load the MPP manually.
