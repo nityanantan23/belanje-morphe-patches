@@ -13,7 +13,9 @@ public final class ReminderQr {
     private static final int PICK_QR=61327, MAX_BYTES=12*1024*1024;
     private static Object pendingPromise;
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("belanje_reminder_qr_patch",0);}
-    private static File qrFile(Context c){return new File(c.getNoBackupFilesDir(),"belanje-reminder-qr.png");}
+    private static File qrFile(Context c){
+        return new File(c.getNoBackupFilesDir(),prefs(c).getString("qr_filename","belanje-reminder-qr.png"));
+    }
     private static Object get(Object map,String key)throws Exception{
         Class<?> type=Class.forName("com.facebook.react.bridge.ReadableMap");
         if(!Boolean.TRUE.equals(type.getMethod("hasKey",String.class).invoke(map,key)))return null;
@@ -122,8 +124,11 @@ public final class ReminderQr {
         options.inJustDecodeBounds = false;
         Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
         if (bitmap == null) throw new Exception("Could not decode that image.");
-        File target = qrFile(c);
+        File previous = qrFile(c);
+        // Fresco caches local images by URI. Never overwrite the active URI.
+        File target = new File(c.getNoBackupFilesDir(),"belanje-reminder-qr-"+UUID.randomUUID()+".png");
         File temp = new File(target.getPath() + ".tmp");
+        boolean published = false;
         try {
             try (FileOutputStream out = new FileOutputStream(temp)) {
                 if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
@@ -131,9 +136,16 @@ public final class ReminderQr {
                 out.getFD().sync();
             }
             if (!temp.renameTo(target)) throw new Exception("Could not save the QR image.");
+            if (!prefs(c).edit().putString("qr_filename",target.getName()).commit()) {
+                prefs(c).edit().putString("qr_filename",previous.getName()).commit();
+                throw new Exception("Could not save the QR image settings.");
+            }
+            published = true;
+            previous.delete();
         } finally {
             bitmap.recycle();
             temp.delete();
+            if (!published) target.delete();
         }
     }
 
