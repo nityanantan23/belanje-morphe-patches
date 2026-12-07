@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "packageName": "com.aizztech.belanje",
+  "packageVersion": "5.7.0",
+  "isMount": false,
+  "appliedPatches": [
+    "DuitNow QR payment reminders"
+  ],
+  "failedPatches": [],
+  "stepResults": [
+    {
+      "step": "PATCHING",
+      "success": true
+    },
+    {
+      "step": "REBUILDING",
+      "success": true
+    }
+  ],
+  "runtimeTested": false,
+  "installationStatus": "Requires complete ABI/density split APK set; supplied input is base only.",
+  "features": [
+    "Upload/change/remove saved DuitNow QR image",
+    "Optional image attachment with existing reminder text",
+    "Android share menu"
+  ],
+  "expoDownloadedUpdatesDisabled": true,
+  "hermesChecks": "Independent parser: one of 68771 function bodies changed, strings preserved, branches and exception handlers valid, footer hash valid; Python and Morphe results identical.",
+  "mppSha256": "513e0b1adcffec71e0909db6dd3a298594d7880844e90c8b52deb25623a04a97",
+  "repository": "https://github.com/nityanantan23/belanje-morphe-patches"
+}
+

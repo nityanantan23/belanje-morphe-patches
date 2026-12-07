@@ -1,0 +1,38 @@
+{
+  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
+  "version": "0.1.0",
+  "patches": [
+    {
+      "name": "DuitNow QR payment reminders",
+      "description": "Upload, change or remove a local DuitNow QR image and optionally attach it when sharing a payment reminder.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.aizztech.belanje",
+          "name": "Belanje",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "5.7.0",
+              "versionCodes": {
+                "ARM64_V8A": 151,
+                "ARMEABI_V7A": 151,
+                "X86_64": 151,
+                "X86": 151
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
+}
