@@ -5,8 +5,6 @@ on:
   push:
     branches: [main, dev]
     tags: ['v*']
-  release:
-    types: [published]
 
 permissions:
   contents: read
@@ -79,8 +77,13 @@ jobs:
         env:
           PATCH_VERSION: ${{ steps.version.outputs.value }}
         run: |
+          cp patches-bundle.json "$RUNNER_TEMP/patches-bundle.json"
+          cp patches-list.json "$RUNNER_TEMP/patches-list.json"
+          git restore patches-bundle.json patches-list.json
           git fetch origin main
           git checkout -B morphe-release-metadata origin/main
+          cp "$RUNNER_TEMP/patches-bundle.json" patches-bundle.json
+          cp "$RUNNER_TEMP/patches-list.json" patches-list.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add patches-bundle.json patches-list.json
