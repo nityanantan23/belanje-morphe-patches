@@ -4,7 +4,7 @@
   var R = g.__r(70), N = g.__r(1), Theme = g.__r(1691);
   if (!R.createElement && R.default) R = R.default;
   var h = R.createElement;
-  var config = {uri:null, includeReminder:true, reminderControls:true, billControls:true, premiumFlags:true};
+  var config = {uri:null, includeReminder:true, reminderControls:true, billControls:true, premiumFlags:true,features:{qrStorage:false,reminder:false,bill:false,personal:false,business:false,limits:false}};
   var listeners = new Set();
   function notify(next) {
     if (next) Object.assign(config, next);
@@ -102,7 +102,7 @@
       text('The existing Share via WhatsApp action keeps its current behavior.',c,{color:c.muted,fontSize:13,marginTop:18}));
     if(page==='premium')return h(N.View,null,
       text('Local premium flags',c,{fontSize:23,fontWeight:'700',marginBottom:14}),
-      toggle('Personal + Business premium','Enable both local plans and remove local plan caps.','premiumFlags',c),
+      toggle('Enable selected local overrides','Applies only to the premium and limit patches selected in Morphe.','premiumFlags',c),
       text('This changes local feature flags only. It does not create a subscription, alter purchase records, or increase server-enforced quotas.',c,{color:c.muted,fontSize:14,lineHeight:21,marginTop:18}));
     return h(N.View,null,text('Nity Mods',c,{fontSize:25,fontWeight:'700'}),
       text('Version 0.2.0 beta · Belanje 5.7.0 (151)',c,{color:c.muted,marginTop:8}),
@@ -121,7 +121,7 @@
   }
   function InlineQr(props) {
     var c=colors(), s=useConfig(), page=R.useState(null), modal=page[0], setModal=page[1];
-    if(props.kind==='reminder'&&!s.reminderControls || props.kind==='bill'&&!s.billControls)return null;
+    if(props.kind==='reminder'&&(!s.features.reminder||!s.reminderControls) || props.kind==='bill'&&(!s.features.bill||!s.billControls))return null;
     return h(N.View,{key:'nity-inline-'+props.kind,style:{marginVertical:12}},
       h(N.View,{style:{borderRadius:22,borderWidth:1,borderColor:c.border,padding:16,backgroundColor:c.card}},
         h(N.View,{style:{flexDirection:'row',alignItems:'center',gap:12}},
@@ -139,10 +139,10 @@
     return h(N.View,{key:'nity-mods-section',style:{marginBottom:26}},
       text('NITY MODS',c,{fontSize:12,fontWeight:'600',letterSpacing:1,color:c.muted,marginBottom:10}),
       h(N.View,{style:{borderRadius:24,paddingHorizontal:18,backgroundColor:c.card,borderWidth:1,borderColor:c.border}},
-        row('DuitNow QR',config.uri?'Saved · view or change':'Store your payment QR',function(){set('qr');},c),
-        row('Payment reminders','QR controls and attachment defaults',function(){set('reminders');},c),
-        row('Bill splits','QR shortcut and display settings',function(){set('bills');},c),
-        row('Local premium flags',config.premiumFlags?'Enabled':'Disabled',function(){set('premium');},c),
+        config.features.qrStorage?row('DuitNow QR',config.uri?'Saved · view or change':'Store your payment QR',function(){set('qr');},c):null,
+        config.features.reminder?row('Payment reminders','QR controls and attachment defaults',function(){set('reminders');},c):null,
+        config.features.bill?row('Bill splits','QR shortcut and display settings',function(){set('bills');},c):null,
+        config.features.personal||config.features.business||config.features.limits?row('Local premium flags',config.premiumFlags?'Enabled':'Disabled',function(){set('premium');},c):null,
         row('About Nity Mods','Version, compatibility and patch status',function(){set('about');},c)),
       selected?h(Manager,{visible:true,initial:selected,close:function(){set(null);}}):null);
   }
@@ -184,14 +184,15 @@
     return addBefore(tree,function(n){return /^(EVERYDAY|Everyday|HARIAN|Harian)$/.test(plain(n).trim());},h(MoreSection,{key:'nity-more'})).tree;
   }
   function premium(plan) {
-    var enabled=R.useSyncExternalStore(subscribe,function(){return config.premiumFlags;},function(){return config.premiumFlags;});
-    if(!enabled||!plan||typeof plan!=='object')return plan;
-    return Object.assign({},plan,{plan:'both',isPremium:true,isPersonal:true,isBusiness:true,isBoth:true,enforcePlanGates:false,canAccess:function(){return true;}});
+    R.useSyncExternalStore(subscribe,function(){return String(config.premiumFlags)+':'+config.features.personal+':'+config.features.business;},function(){return 'false:false:false';});
+    if(!config.premiumFlags || typeof plan!=='string')return plan;
+    var personal=config.features.personal || plan==='personal' || plan==='both';
+    var business=config.features.business || plan==='business' || plan==='both';
+    return personal&&business?'both':personal?'personal':business?'business':plan;
   }
   function limit(value) {
-    var enabled=R.useSyncExternalStore(subscribe,function(){return config.premiumFlags;},function(){return config.premiumFlags;});
+    var enabled=R.useSyncExternalStore(subscribe,function(){return config.premiumFlags&&config.features.limits;},function(){return false;});
     if(!enabled||!value||typeof value!=='object')return value;
-    // Belanje represents an unlimited client-side cap as null.
     return Object.assign({},value,{blocked:false,limit:null,message:null});
   }
   g.__NITY_MODS_2__={limit:limit,more:more,reminder:reminder,bill:bill,premium:premium,bridge:bridge,config:config,

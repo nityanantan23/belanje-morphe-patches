@@ -4,7 +4,13 @@
   "packageVersion": "5.7.0",
   "isMount": false,
   "appliedPatches": [
-    "Nity Mods"
+    "Bill split QR controls",
+    "Business premium flags",
+    "DuitNow QR storage",
+    "Nity Mods menu",
+    "Payment reminder QR",
+    "Personal premium flags",
+    "Remove local plan limits"
   ],
   "failedPatches": [],
   "stepResults": [
@@ -18,11 +24,12 @@
     }
   ],
   "runtimeTested": false,
-  "mppSha256": "b792c48ba742d7d17759ed4ef4abcddae52240b624053e1d66a1874749b0f37d",
+  "mppSha256": "36cf56057a30be331ff7eed2fd2089105cdbb07fe992baf2dcf99b3b7f37f562",
   "uiTests": "pass: More section, inline reminder/bill controls, WhatsApp handler preserved, premium flags reversible, original purchase/expiry data preserved",
   "hermesChecks": "pass: six intended functions changed; original strings preserved; valid branches and footer; APK asset matches generated bundle",
-  "installationStatus": "beta.3 startup confirmed working by user; beta.4 full Belanje gallery/preview confirmation pending",
-  "version": "0.2.0-beta.4",
-  "hermesVmRegression": "pass: upstream Hermes v0.13.0 executes calls, arguments, wrapper returns, exceptions and cached initialization; previous register layout reproduces TypeError",
-  "qrStorageAndroidTest": "PASS on API36 isolated test app: legacy migration, replacement URI and pixels, old file cleanup, failed import preservation, removal and reupload"
+  "installationStatus": "beta.3 startup confirmed on phone; beta.5 feature selection phone confirmation pending",
+  "version": "0.2.0-beta.5",
+  "hermesVmRegression": "PASS: call registers, original arguments, wrapper return values, exceptions, cached initialization, and modified plan captured by original closures",
+  "qrStorageAndroidTest": "PASS on API36 isolated test app: legacy migration, replacement URI and pixels, old file cleanup, failed import preservation, removal and reupload",
+  "selectionTests": "PASS: all 64 optional combinations in JS, nine real Morphe patch/rebuild configurations with exact selected-feature assets"
 }

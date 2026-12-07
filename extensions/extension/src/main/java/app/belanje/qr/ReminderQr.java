@@ -6,12 +6,20 @@ import android.net.Uri;
 import java.io.*;
 import java.lang.reflect.Method;
 import java.util.UUID;
+import java.util.Properties;
 import org.json.JSONObject;
 
 /** Storage/attachment bridge. All settings UI is rendered inside React Native. */
 public final class ReminderQr {
     private static final int PICK_QR=61327, MAX_BYTES=12*1024*1024;
     private static Object pendingPromise;
+    private static Properties features(Context c) {
+        Properties values=new Properties();
+        try(InputStream in=c.getAssets().open("nity-mods.properties")){values.load(in);}catch(IOException ignored){}
+        return values;
+    }
+    private static boolean enabled(Properties features,String key){return Boolean.parseBoolean(features.getProperty(key,"false"));}
+
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("belanje_reminder_qr_patch",0);}
     private static File qrFile(Context c){
         return new File(c.getNoBackupFilesDir(),prefs(c).getString("qr_filename","belanje-reminder-qr.png"));
@@ -25,10 +33,16 @@ public final class ReminderQr {
         if(promise==null)return;
         try{
             JSONObject state=new JSONObject();
+            Properties selected=features(c);
+            JSONObject flags=new JSONObject();
+            for(String key:new String[]{"qrStorage","reminder","bill","personal","business","limits"})flags.put(key,enabled(selected,key));
+            state.put("features",flags);
             File qr=qrFile(c);
-            state.put("uri",qr.isFile()?Uri.fromFile(qr).toString():JSONObject.NULL);
+            state.put("uri",enabled(selected,"qrStorage")&&qr.isFile()?Uri.fromFile(qr).toString():JSONObject.NULL);
             for(String key:new String[]{"includeReminder","reminderControls","billControls","premiumFlags"})
-                state.put(key,prefs(c).getBoolean(key,true));
+                state.put(key,prefs(c).getBoolean(key,true)&&
+                    ("premiumFlags".equals(key)?(enabled(selected,"personal")||enabled(selected,"business")||enabled(selected,"limits")):
+                     "billControls".equals(key)?enabled(selected,"bill"):enabled(selected,"reminder")));
             Object map=Class.forName("com.facebook.react.bridge.Arguments").getMethod("createMap").invoke(null);
             Method put=Class.forName("com.facebook.react.bridge.WritableMap").getMethod("putString",String.class,String.class);
             put.invoke(map,"action","sharedAction");put.invoke(map,"nityState",state.toString());
@@ -52,6 +66,7 @@ public final class ReminderQr {
             if(a==null||a.isFinishing()){reject(promise,"Open Belanje to continue.");return true;}
             String message=(String)get(content,"message");
             if("DuitNow QR".equals(title)){
+                if(!enabled(features(a),"reminder"))return false;
                 final String text=message==null?"":message;
                 a.runOnUiThread(()->{try{share(a,text,prefs(a).getBoolean("includeReminder",true)&&qrFile(a).isFile());resolve(promise,a);}
                     catch(Exception e){reject(promise,"Could not share the payment reminder.");}});
@@ -67,6 +82,7 @@ public final class ReminderQr {
                     if(values!=null&&values.has(key))edit.putBoolean(key,values.getBoolean(key));
                 edit.apply();resolve(promise,a);return true;
             }
+            if(("upload".equals(op)||"remove".equals(op))&&!enabled(features(a),"qrStorage")){reject(promise,"Select the DuitNow QR storage patch in Morphe first.");return true;}
             if("remove".equals(op)){
                 if(qrFile(a).exists()&&!qrFile(a).delete()){reject(promise,"Could not remove saved QR.");return true;}
                 File[] shared=new File(a.getCacheDir(),"belanje-reminder-qr").listFiles();

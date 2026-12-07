@@ -1,10 +1,17 @@
-Nity Mods 0.2.0-beta.4 fixes Change QR image showing the previous image.
+Nity Mods 0.2.0-beta.5 adds seven individual Morphe patch selections.
 
-- Each successfully imported QR is saved to a unique private filename, giving the React Native image cache a fresh URI.
-- The active image changes only after the new PNG and filename setting are saved. Invalid image selection preserves the previous QR.
-- Existing QR images saved by earlier versions remain readable and migrate on replacement.
-- Keeps the beta.3 startup fix and all current Nity Mods features.
+- Nity Mods menu
+- DuitNow QR storage
+- Payment reminder QR
+- Bill split QR controls
+- Personal premium flags
+- Business premium flags
+- Remove local plan limits
 
-Android storage smoke test covers migration, replacement URI and pixels, old-file cleanup, invalid-image preservation, removal, and reupload. Test app uses a separate package and storage. Full Belanje gallery/preview confirmation on a phone remains pending.
+All are selected by default. Uncheck optional items before patching; required menu/storage dependencies are included automatically. In-app menus show only selected features. The in-app override switch cannot turn on a feature omitted in Morphe.
 
-Enable pre-release in Morphe and repatch the original Belanje 5.7.0 (151) APK. Install using the same signing key as your current patched build.
+Personal and Business flags are independent and preserve existing paid plan access. Local caps are a separate selection. Server permissions, purchase records and backend quotas remain unchanged.
+
+Keeps the startup and QR replacement fixes. Selection tests cover all 64 optional combinations, nine real Morphe patch/rebuild configurations and a Hermes VM closure-capture regression. Full beta.5 phone confirmation is pending.
+
+Enable pre-release in Morphe, refresh the source, select patches, and repatch the ORIGINAL Belanje 5.7.0 (151) APK. Install using the same signing key as your current patched build.

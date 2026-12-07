@@ -17,23 +17,24 @@ import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.util.Properties
 
+private val belanjeCompatibility = Compatibility(
+    packageName = "com.aizztech.belanje", name = "Belanje",
+    targets = listOf(AppTarget(version = "5.7.0", versionCode = 151))
+)
 private const val HOOK = "Lapp/belanje/qr/ReminderQr;"
 
 @Suppress("unused")
 val reminderQrPatch = patch(
-    name = "Nity Mods",
-    description = "Integrated Nity Mods menus, saved DuitNow QR controls and local premium feature flags.",
+    name = "Nity Mods menu",
+    description = "Add the Nity Mods section to More. Shared dependency for the optional feature patches.",
     default = true
 ) {
-    compatibleWith(Compatibility(
-        packageName = "com.aizztech.belanje",
-        name = "Belanje",
-        targets = listOf(AppTarget(version = "5.7.0", versionCode = 151))
-    ))
+    compatibleWith(belanjeCompatibility)
     extendWith("extensions/extension.mpe")
     execute {
         val file = resourceFile("assets/index.android.bundle")
         val edited = BundleEditor.patch(file.readBytes())
+        resourceFile("assets/nity-mods.properties").writeText("")
         val share = mutableClassDefBy("Lcom/facebook/react/modules/share/ShareModule;")
             .methods.single { it.name == "share" && it.parameterTypes.toList() == listOf(
                 "Lcom/facebook/react/bridge/ReadableMap;", "Ljava/lang/String;", "Lcom/facebook/react/bridge/Promise;"
@@ -84,3 +85,44 @@ val reminderQrPatch = patch(
     }
 }
 
+
+private fun selectFeature(key: String) = patch {
+    dependsOn(reminderQrPatch)
+    execute {
+        val file = resourceFile("assets/nity-mods.properties")
+        val values = Properties().apply { file.inputStream().use { load(it) } }
+        values.setProperty(key,"true")
+        file.outputStream().use { values.store(it,null) }
+    }
+}
+
+@Suppress("unused")
+val qrStoragePatch = patch(name="DuitNow QR storage", description="Upload, preview, change and remove a saved DuitNow QR image.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(selectFeature("qrStorage"))
+}
+@Suppress("unused")
+val reminderControlsPatch = patch(name="Payment reminder QR", description="Add QR controls and optional saved-QR attachment to payment reminders.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(qrStoragePatch,selectFeature("reminder"))
+}
+@Suppress("unused")
+val billControlsPatch = patch(name="Bill split QR controls", description="Add the saved QR shortcut to Bill Splits; keep WhatsApp sharing unchanged.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(qrStoragePatch,selectFeature("bill"))
+}
+@Suppress("unused")
+val personalPremiumPatch = patch(name="Personal premium flags", description="Enable the Personal plan locally. Server permissions and quotas still apply.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(selectFeature("personal"))
+}
+@Suppress("unused")
+val businessPremiumPatch = patch(name="Business premium flags", description="Enable the Business plan locally. Server permissions and quotas still apply.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(selectFeature("business"))
+}
+@Suppress("unused")
+val unlimitedCapsPatch = patch(name="Remove local plan limits", description="Remove local usePlanLimit caps. Backend quotas still apply.", default=true) {
+    compatibleWith(belanjeCompatibility)
+    dependsOn(selectFeature("limits"))
+}

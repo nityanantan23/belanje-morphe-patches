@@ -26,17 +26,29 @@ let billHandler=()=>99;
 let bills=h('BottomSheet',{},h('Text',{},'Bill Splits'),h('BottomSheetScrollView',{contentContainerStyle:{},showsVerticalScrollIndicator:false},h('Button',{title:'Share via WhatsApp',onPress:billHandler})));
 result=api.bill(bills);assert.equal(count(result,n=>n.type===api._test.InlineQr),1);
 assert.equal(count(result,n=>n.props.onPress===billHandler),1);
-let purchase=()=>{},plan={isPremium:false,plan:'free',expiresAt:null,presentPaywall:purchase,canAccess:()=>false,enforcePlanGates:true};
-let changed=api.premium(plan);assert.equal(changed.isPremium,true);assert.equal(changed.canAccess('example'),true);
-assert.equal(changed.plan,'both');assert.equal(plan.plan,'free');assert.equal(changed.isPersonal,true);assert.equal(changed.isBusiness,true);assert.equal(changed.isBoth,true);assert.equal(changed.expiresAt,null);assert.equal(changed.presentPaywall,purchase);assert.equal(plan.isPremium,false);
-for(const key of ['accounts','savingsGoals','loans','subscriptions','smartAutomation','receiptOcr','bankStatementImport','invoicesPerMonth','inventoryItems']){
-  let capped={blocked:true,limit:3,currentCount:999,limitLabel:key,message:'Upgrade',presentPaywall:purchase};
-  let unlimited=api.limit(capped);
-  assert.equal(unlimited.blocked,false);assert.equal(unlimited.limit,null);assert.equal(unlimited.message,null);
-  assert.equal(unlimited.currentCount,999);assert.equal(unlimited.presentPaywall,purchase);assert.equal(capped.blocked,true);
+const allFeatures={qrStorage:true,reminder:true,bill:true,personal:true,business:true,limits:true};
+const originalLimit={blocked:true,limit:3,currentCount:999,message:'Upgrade'};
+for(let mask=0;mask<64;mask++){
+  const keys=Object.keys(allFeatures),features=Object.fromEntries(keys.map((k,i)=>[k,!!(mask&(1<<i))]));
+  api._test.notify({features,premiumFlags:true});
+  for(const originalPlan of ['free','personal','business','both']){
+    const personal=features.personal||originalPlan==='personal'||originalPlan==='both';
+    const business=features.business||originalPlan==='business'||originalPlan==='both';
+    assert.equal(api.premium(originalPlan),personal&&business?'both':personal?'personal':business?'business':originalPlan);
+  }
+  const limited=api.limit(originalLimit);
+  assert.equal(limited.blocked,!features.limits);assert.equal(limited.limit,features.limits?null:3);
+  assert.equal(limited.currentCount,999);
+  const menus=api._test.plain(api._test.MoreSection());
+  assert.equal(menus.includes('DuitNow QR'),features.qrStorage);
+  assert.equal(menus.includes('Payment reminders'),features.reminder);
+  assert.equal(menus.includes('Bill splits'),features.bill);
+  assert.equal(menus.includes('Local premium flags'),features.personal||features.business||features.limits);
+  assert.equal(api._test.InlineQr({kind:'reminder'})!==null,features.reminder);
+  assert.equal(api._test.InlineQr({kind:'bill'})!==null,features.bill);
+  api._test.notify({premiumFlags:false});
+  assert.equal(api.premium('free'),'free');assert.equal(api.limit(originalLimit),originalLimit);
 }
-api._test.notify({premiumFlags:false});
-let originalLimit={blocked:true,limit:3};assert.equal(api.limit(originalLimit),originalLimit);
-assert.equal(api.premium(plan),plan);
+assert.equal(originalLimit.blocked,true);
 assert.equal(api.more(null),null);assert.equal(api.reminder(null),null);assert.equal(api.bill(null),null);
-console.log('PASS: More section placement, reminder controls, unchanged WhatsApp handler, local flags toggle, purchase data preserved, empty render handling.');
+console.log('PASS: all 64 feature selections, independent Personal/Business flags, caps and menu visibility;  More section placement, reminder controls, unchanged WhatsApp handler, local flags toggle, purchase data preserved, empty render handling.');

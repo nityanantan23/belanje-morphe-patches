@@ -4,6 +4,22 @@ Experimental Morphe patch for **Belanje 5.7.0 (151)**.
 
 The 0.2 beta replaces the standalone QR dialog with controls inside Belanje's React Native screens and adds **More → Nity Mods**.
 
+## Select patches in Morphe
+
+Beta.5 exposes seven separate patch checkboxes. All are selected by default; uncheck the optional features you do not want before patching.
+
+| Patch | Required patches |
+| --- | --- |
+| Nity Mods menu | None |
+| DuitNow QR storage | Nity Mods menu |
+| Payment reminder QR | DuitNow QR storage, Nity Mods menu |
+| Bill split QR controls | DuitNow QR storage, Nity Mods menu |
+| Personal premium flags | Nity Mods menu |
+| Business premium flags | Nity Mods menu |
+| Remove local plan limits | Nity Mods menu |
+
+Dependencies are included automatically. Unselected optional features cannot be enabled by the in-app settings switch. Only selected feature menus appear under More → Nity Mods. Personal and Business are independent; enabling one preserves any existing paid access to the other. The limits patch is separate from both plan flags.
+
 ## Menus
 
 - **DuitNow QR:** upload, preview, change or remove a saved bank/e-wallet QR.
@@ -18,7 +34,7 @@ The 0.2 beta replaces the standalone QR dialog with controls inside Belanje's Re
 
 Repository: `https://github.com/nityanantan23/belanje-morphe-patches`
 
-Enable **pre-release** for this patch source in Morphe Manager to use the dev branch's beta metadata. Stable remains v0.1.0 until the new UI is tested on a phone. The beta MPP can also be loaded manually in Morphe Desktop.
+Enable **pre-release** for this patch source in Morphe Manager to use the dev branch's beta metadata. Stable remains v0.1.0; the itemized patches are on the beta/dev source. The beta MPP can also be loaded manually in Morphe Desktop.
 
 Use the original supported APK, not a previously patched APK. The supplied file is a split-install base and requires the matching ABI/density APKs. No full installer or original APK is distributed here.
 
@@ -29,14 +45,14 @@ Use the original supported APK, not a previously patched APK. The supplied file 
 - The patch disables downloaded Expo JavaScript updates so they cannot replace the embedded changes.
 - English and Malay More-section anchors are supported.
 
-**Phone testing is pending.** Actual rendering, gallery selection, dark mode, accessibility and attachment handling need testing on a device. The compiled UI delta is exact-build-specific and rejects a different app bundle.
+The beta.3 startup fix has been confirmed on a phone; beta.5 selection combinations still need phone confirmation. Actual rendering, gallery selection, dark mode, accessibility and attachment handling need testing on a device. The compiled UI delta is exact-build-specific and rejects a different app bundle.
 
 ## Build
 
 Requirements: Python 3.9+, JDK 21+, Android SDK platform/build-tools, javac and jar.
 
 ```sh
-python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.4.mpp
+python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.5.mpp
 node tests/ui.test.cjs
 ```
 
@@ -56,9 +72,9 @@ The optional Apktool builder is retained from the first release but generates th
 
 - Java/native helper, Kotlin patch and Android DEX compilation.
 - UI tree tests for menu placement, reminder insertion, unchanged bill-split WhatsApp handler and premium-toggle behavior.
-- Original purchase actions, plan and expiry fields preserved in premium-flag tests.
+- Independent Personal/Business plan selection, preserved existing paid access, and all 64 optional feature combinations.
 - Independent Hermes parser verifies the string tables, relocated function offsets, branches and footer hash.
-- Only five original function bodies change: More, reminder composer, bill-split sheet, local plan hook and reminder share handler.
+- Six original function bodies change: More, reminder composer, bill-split sheet, local plan hook, local limits hook and reminder share handler.
 - Official Morphe patch application checked against the supplied original base APK.
 
 ## License

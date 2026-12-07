@@ -42,16 +42,19 @@ def prepare(original, *, expected_sha=BASE_SHA, targets=None, payload_override=N
     segments.append((0,previous,len(original)-20-previous));body.extend(original[previous:-20])
     writes=[]
     def write(at,data):body[at:at+len(data)]=data;writes.append((at,bytes(data)))
-    def edit(fid,insert_at=None,kind=None):
+    def edit(fid,insert_at=None,kind=None,hook_at=None,hook_register=None):
         header=r.function_headers[fid]
         assert not header.hasDebugInfo
         parsed=list(parse_hbc_bytecode(header,r))
         assert not any('Switch' in i.inst.name for i in parsed)
         extra={}
+        if kind is not None:
+            assert any(i.inst.name in ('Call2','Call3','Call4') or i.inst.name in ('Call','CallLong') and i.arg3>=2 for i in parsed), 'Injected call requires existing outgoing argument space'
         if insert_at is not None:extra[insert_at]=bytes.fromhex('7309cf523f0509ee')
         if kind is not None:
             for ins in parsed:
-                if ins.inst.name=='Ret':
+                if (hook_at is None and ins.inst.name=='Ret') or ins.original_pos==hook_at:
+                    target_register=ins.arg1 if hook_register is None else hook_register
                     a=0;b=1;c=2;d=3
                     init=emit('TryGetById',d,a,header.highestReadCacheIndex+1,r.strings.index('eval'))+\
                         emit('LoadConstStringLongIndex',c,r.header.stringCount)+emit('Call2',b,d,a,c)
@@ -60,7 +63,7 @@ def prepare(original, *, expected_sha=BASE_SHA, targets=None, payload_override=N
                         emit('LoadConstStringLongIndex',c,r.header.stringCount+1)+emit('GetByVal',b,a,c)+\
                         emit('JmpTrue',jump_size+len(init),b)+init+\
                         emit('GetById',b,b,header.highestReadCacheIndex+2,r.strings.index(kind))+\
-                        emit('Call2',ins.arg1+4,b,a,ins.arg1+4)
+                        emit('Call2',target_register+4,b,a,target_register+4)
         current=[i.inst.name for i in parsed]
         def positions():
             mapping={};at=0
@@ -96,9 +99,10 @@ def prepare(original, *, expected_sha=BASE_SHA, targets=None, payload_override=N
         return bytes(result),pos,4 if kind is not None else 0
     modified={}
     default_targets=targets is None
-    if default_targets:targets=[(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium'),(30845,'limit')]
-    for fid,kind in targets:
-        modified[fid]=edit(fid,kind=kind)
+    if default_targets:targets=[(59587,'more'),(64292,'reminder'),(51436,'bill'),(25831,'premium',0x146,11),(30845,'limit')]
+    for target in targets:
+        fid,kind=target[:2]
+        modified[fid]=edit(fid,kind=kind,**(dict(hook_at=target[2],hook_register=target[3]) if len(target)==4 else {}))
     if default_targets:modified[64298]=edit(64298,insert_at=198)
     append=bytearray();new_locations={}
     append_start=len(body)
