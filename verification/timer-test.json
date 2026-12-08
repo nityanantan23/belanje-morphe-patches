@@ -1,0 +1,21 @@
+{
+  "version": "0.4.0-timer-test.1",
+  "scope": "Separate local countdown demo only",
+  "durationSeconds": 30,
+  "realWatchEarnTimerModified": false,
+  "actualShortenedTimerButtonTestPerformed": false,
+  "demoSendsRewardRequests": false,
+  "phoneUpdateInstalled": true,
+  "phoneCountdownRunningObserved": true,
+  "phoneCountdownCompletionObserved": true,
+  "verification": [
+    "Java/Kotlin compilation",
+    "D8 packaging",
+    "Morphe patch discovery",
+    "Full Shopee XAPK patch and rebuild",
+    "Existing signing certificate matched",
+    "In-place phone installation",
+    "Runtime countdown completed at 00:00"
+  ],
+  "originalApksOrPrivateArtifactsPublished": false
+}

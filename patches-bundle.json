@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-08T06:30:59.144593Z",
-  "description": "Nity Mods: Belanje 5.7.0 and Shopee MY 3.87.12; twenty-one selectable patches. Experimental.",
-  "download_url": "https://github.com/nityanantan23/nity-mods/releases/download/v0.4.0-beta.2/nity-mods-0.4.0-beta.2.mpp",
+  "created_at": "2026-12-08T08:05:09.868681Z",
+  "description": "Nity Mods isolated 30-second local countdown demo. Does not modify actual Watch & Earn timers. Includes Belanje and Shopee.",
+  "download_url": "https://github.com/nityanantan23/nity-mods/releases/download/v0.4.0-timer-test.1/nity-mods-0.4.0-timer-test.1.mpp",
   "signature_download_url": "",
-  "version": "0.4.0-beta.2"
+  "version": "0.4.0-timer-test.1"
 }

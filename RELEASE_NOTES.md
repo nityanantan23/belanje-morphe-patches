@@ -1,13 +1,13 @@
-# Nity Mods 0.4.0-beta.2
+# Nity Mods 0.4.0-timer-test.1
 
-One Morphe source, two apps: Belanje 5.7.0 (7 unchanged patches), Shopee MY 3.87.12 (14 patches). Six recommended Shopee selections use the in-app runner without Accessibility.
+Experimental local countdown demo for Shopee MY 3.87.12, bundled with the seven unchanged Belanje patches. Twenty-one selectable patches remain available.
 
-- Check-in followed by Farm using live native views and named game controls.
-- Highest available free coin-labelled seed first; sold-out, locked and paid seeds excluded.
-- Configurable daily automation time in Malaysia time, default 09:00; one foreground attempt per day. Changing time does not reset today's attempt.
-- Optional joined-campaign Tap & Win free taps, separately selected and started on its open page. Campaign-bound through 12 December; no paid taps or new campaign enrollment.
-- More reward activities listed with support status. Go Play Now returned Home; Live showed a network error, so those automation paths are pending.
+The Nity rewards dashboard now includes **Timer test → Open 30-second test**. Start runs a separate 30-second countdown, Reset returns it to 00:30, and leaving the screen cancels it. Opening the test stops any active Nity claim session. The demo sends no reward requests and writes no coin records. Existing separately selected reward features otherwise retain their behavior.
 
-Discovery evidence: Farm rewarded 5 coins (wallet 7 → 12); five draw taps rewarded three coins plus a ticket and voucher (wallet 12 → 15). Integrated phone evidence and unverified paths are distinguished in the app guide and verification report. No guarantee of daily coin payouts or locked-phone background execution.
+**This release does not shorten the actual Watch & Earn timers in Live, Video, Drama or For You, and does not test whether shortening those timers enables Claim.** Isolation of every production reward submission path has not been established.
 
-Checks: 18 Farm state checks, 14 draw state checks, 17 Java policy checks, full Shopee XAPK patch/rebuild and unchanged Belanje compatibility checks. APKs, account screenshots, signing keys and the temporary diagnostic probe are not distributed.
+Phone verification: updated the existing installation using the same signing identity; launched the dashboard and observed the local countdown running and completing at 00:00 with “Test complete · no reward requested.” Compilation, D8 packaging, full XAPK patch/rebuild, signature matching and update installation passed.
+
+Only source code, the combined Morphe patch bundle, metadata and checksums are published. App APKs, signing keys, account screenshots, proprietary module dumps and diagnostic probes are excluded.
+
+The default main/dev source stays at 0.4.0-beta.2. For this test, import the release MPP manually, or use the timer-test branch metadata.

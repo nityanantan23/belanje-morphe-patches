@@ -23,6 +23,7 @@ public class RewardsActivity extends Activity {
     static final int NOTIFY=34917,PERMISSION=34918;
     static final int BG=0xfff4f7f4,TEXT=0xff183224,MUTED=0xff5d7163,ACCENT=0xff244a32;
     LinearLayout content;
+    TimerTestDialog timerTest;
     static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences(PREF,0);}
     static JSONObject config(Context c){try(InputStream in=c.getAssets().open("nity-rewards.json")){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return new JSONObject(out.toString("UTF-8"));}catch(Exception ignored){return new JSONObject();}}
     static String label(Context c,String key,String fallback){return config(c).optString(key,fallback);}
@@ -70,6 +71,7 @@ public class RewardsActivity extends Activity {
     }
     @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);render();}
     @Override public void onResume(){super.onResume();render();}
+    @Override public void onPause(){if(timerTest!=null){timerTest.dismiss();timerTest=null;}super.onPause();}
     int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     GradientDrawable background(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     TextView text(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(dp(3),1);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
@@ -107,6 +109,9 @@ public class RewardsActivity extends Activity {
             joined.setOnCheckedChangeListener((v,value)->{prefs(this).edit().putBoolean("joinedTripDec2026",value).apply();if(!value)InAppRunner.stop("Campaign automation disabled");});
             addButton(draw,"Run free taps on the open campaign",()->InAppRunner.beginDraw(this),true);
         }
+        LinearLayout test=card();test.addView(text("Timer test",18,TEXT,true));space(test,8);
+        test.addView(text("Preview a 30-second countdown locally. This test sends no reward requests and records no coins.",13,MUTED,false));
+        addButton(test,"Open 30-second test",()->{InAppRunner.stop("Stopped for local timer test");ClaimService.cancel();if(timerTest!=null)timerTest.dismiss();timerTest=new TimerTestDialog(this);timerTest.show();},false);
         LinearLayout activities=card();activities.addView(text("More reward activities",18,TEXT,true));space(activities,8);
         activities.addView(text("Shopee Go: free turns and redemption require inspection of the active game. Paid extra turns are excluded.\nShopee Live: watch the eligible stream normally and claim when its countdown ends; automation is still being validated.\nPrizes: Candy, Bubble and Fruity can offer rewards after gameplay.\nPurchase reviews and cashback require real eligible purchases.",13,MUTED,false));
         addButton(activities,"Open Shopee Go",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://shopee.com.my/m/99shopee-go")).setPackage(ClaimService.TARGET)),false);

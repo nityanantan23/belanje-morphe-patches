@@ -1,4 +1,8 @@
-# Nity Mods
+# Nity Mods — timer test prerelease
+
+This branch adds a **separate local 30-second countdown demo** under **NITY → Timer test**. It does not change the actual Live, Video, Drama or For You reward timers. The demo makes no reward requests; existing reward features remain separate. See [test release notes](RELEASE_NOTES.md).
+
+[Download timer test](https://github.com/nityanantan23/nity-mods/releases/tag/v0.4.0-timer-test.1). Manual MPP import is recommended to avoid duplicate patch sources. Test-only feed: `https://raw.githubusercontent.com/nityanantan23/nity-mods/timer-test/patches-bundle.json`. Main/dev retain the earlier beta.
 
 One Morphe source for **Belanje** and **Shopee MY**, with **21 individually selectable patches**.
 
@@ -26,8 +30,8 @@ Use your own original matching full APK/split bundle. Package names are retained
 Requirements: JDK 25, Python 3.9+, Android SDK platform 36 and build-tools 37.0.0; set JAVA_HOME and ANDROID_HOME.
 
 ```sh
-python3 apps/shopee/scripts/build_mpp.py
-python3 scripts/combine_bundles.py --shopee-bundle apps/shopee/build/shopee-0.4.0-beta.2.mpp --desktop-jar apps/shopee/.local/morphe-desktop-2.6.3-all.jar
+python3 apps/shopee/scripts/build_mpp.py --version 0.4.0-timer-test.1
+python3 scripts/combine_bundles.py --version 0.4.0-timer-test.1 --shopee-bundle apps/shopee/build/shopee-0.4.0-timer-test.1.mpp --desktop-jar apps/shopee/.local/morphe-desktop-2.6.3-all.jar
 ```
 
 Shopee compiles from the included source. Belanje uses its checksum-pinned, unchanged 0.2.0-beta.5 release input. The aggregation build preserves separate app extension resources and compiles both JVM patch sets into one Android DEX. It produces the combined MPP, Morphe metadata and checksums in dist/.
