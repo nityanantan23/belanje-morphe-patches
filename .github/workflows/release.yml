@@ -1,100 +1,37 @@
-name: Build and release Morphe patches
-
+name: Verify combined Nity Mods source
 on:
   workflow_dispatch:
   push:
     branches: [main, dev]
-    tags: ['v*']
-
+    tags: ['v0.3.*']
 permissions:
   contents: read
-
-concurrency:
-  group: morphe-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
-
-      - name: Resolve version
-        id: version
-        shell: bash
+          java-version: '25'
+      - name: Install pinned Android build tools
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;37.0.0'
+      - name: Build combined bundle
+        run: python3 scripts/combine_bundles.py
+      - name: Verify package filtering
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="$(sed -n 's/^version *= *//p' gradle.properties)"
-          fi
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Build MPP and Morphe metadata
-        env:
-          PATCH_VERSION: ${{ steps.version.outputs.value }}
-        run: >-
-          python3 scripts/build_mpp.py
-          --version "$PATCH_VERSION"
-          --repository "$GITHUB_REPOSITORY"
-          --out "patches/build/libs/patches-$PATCH_VERSION.mpp"
-
-      - name: Verify React Native UI behavior
+          java -jar .local/morphe-desktop-2.6.3-all.jar list-patches --patches dist/nity-mods-0.3.0-beta.2.mpp -f com.aizztech.belanje --out dist/belanje.txt
+          java -jar .local/morphe-desktop-2.6.3-all.jar list-patches --patches dist/nity-mods-0.3.0-beta.2.mpp -f com.shopee.my --out dist/shopee.txt
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          assert Path('dist/belanje.txt').read_text().count('Name: ') == 7
+          assert Path('dist/shopee.txt').read_text().count('Name: ') == 10
+          PYCODE
+      - name: Check Belanje UI behavior
+        working-directory: apps/belanje
         run: node tests/ui.test.cjs
-
-      - name: Save build artifacts
-        uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v6
         with:
-          name: belanje-morphe-patches
-          path: |
-            patches/build/libs/*.mpp
-            patches-bundle.json
-            patches-list.json
-
-      - name: Publish release asset
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PATCH_VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            FLAGS=()
-            if [[ "$PATCH_VERSION" == *-* ]]; then FLAGS+=(--prerelease); fi
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --title "Nity Mods $PATCH_VERSION" --notes-file RELEASE_NOTES.md "${FLAGS[@]}"
-          fi
-          gh release upload "$GITHUB_REF_NAME" "patches/build/libs/patches-$PATCH_VERSION.mpp" \
-            --repo "$GITHUB_REPOSITORY" --clobber
-
-      - name: Publish Morphe source metadata
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          PATCH_VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          cp patches-bundle.json "$RUNNER_TEMP/patches-bundle.json"
-          cp patches-list.json "$RUNNER_TEMP/patches-list.json"
-          git restore patches-bundle.json patches-list.json
-          METADATA_BRANCH=main
-          if [[ "$PATCH_VERSION" == *-* ]]; then METADATA_BRANCH=dev; fi
-          git fetch origin "$METADATA_BRANCH"
-          git checkout -B morphe-release-metadata "origin/$METADATA_BRANCH"
-          cp "$RUNNER_TEMP/patches-bundle.json" patches-bundle.json
-          cp "$RUNNER_TEMP/patches-list.json" patches-list.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add patches-bundle.json patches-list.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: publish Morphe metadata for v$PATCH_VERSION"
-            git push origin "HEAD:$METADATA_BRANCH"
-          fi
+          name: nity-mods-two-apps
+          path: dist/

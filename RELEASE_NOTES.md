@@ -1,17 +1,12 @@
-Nity Mods 0.2.0-beta.5 adds seven individual Morphe patch selections.
+# Nity Mods 0.3.0-beta.2
 
-- Nity Mods menu
-- DuitNow QR storage
-- Payment reminder QR
-- Bill split QR controls
-- Personal premium flags
-- Business premium flags
-- Remove local plan limits
+One Morphe source and one MPP for two apps:
 
-All are selected by default. Uncheck optional items before patching; required menu/storage dependencies are included automatically. In-app menus show only selected features. The in-app override switch cannot turn on a feature omitted in Morphe.
+- Belanje 5.7.0 (151): 7 selectable patches from 0.2.0-beta.5.
+- Shopee MY 3.87.12 (38712): 10 selectable patches from 0.3.0-beta.1.
 
-Personal and Business flags are independent and preserve existing paid plan access. Local caps are a separate selection. Server permissions, purchase records and backend quotas remain unchanged.
+Add https://github.com/nityanantan23/nity-mods in Morphe, or use https://raw.githubusercontent.com/nityanantan23/nity-mods/main/patches-bundle.json. Enable Expert mode to select features for the app you choose. Remove any separately configured Shopee source to avoid duplicate entries.
 
-Keeps the startup and QR replacement fixes. Selection tests cover all 64 optional combinations, nine real Morphe patch/rebuild configurations and a Hermes VM closure-capture regression. Full beta.5 phone confirmation is pending.
+App-specific implementations and companion extensions are unchanged. Existing Belanje release history is preserved. Source is organized under apps/belanje and apps/shopee.
 
-Enable pre-release in Morphe, refresh the source, select patches, and repatch the ORIGINAL Belanje 5.7.0 (151) APK. Install using the same signing key as your current patched build.
+Shopee remains experimental: opt-in Accessibility assistance requires Shopee visible and the phone unlocked; 9 AM Malaysia queue does not silently claim behind a locked screen. Lucky Draw, Poly/Go rolls and Live automation are not included. Full target startup, login and actual claiming remain untested. See app guides and verification reports.

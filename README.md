@@ -1,94 +1,71 @@
-# Nity Mods for Belanje
+# Nity Mods
 
-Experimental Morphe patch for **Belanje 5.7.0 (151)**.
+One Morphe source for **Belanje** and **Shopee MY**, with seventeen individually selectable patches.
 
-The 0.2 beta replaces the standalone QR dialog with controls inside Belanje's React Native screens and adds **More → Nity Mods**.
+[Add to Morphe](https://morphe.software/add-source?github=nityanantan23/nity-mods) · [Combined beta release](https://github.com/nityanantan23/nity-mods/releases/tag/v0.3.0-beta.2)
 
-## Select patches in Morphe
+## Add the source
 
-Beta.5 exposes seven separate patch checkboxes. All are selected by default; uncheck the optional features you do not want before patching.
+In Morphe, add `https://github.com/nityanantan23/nity-mods` as a GitHub source, or use this remote metadata URL:
 
-| Patch | Required patches |
-| --- | --- |
-| Nity Mods menu | None |
-| DuitNow QR storage | Nity Mods menu |
-| Payment reminder QR | DuitNow QR storage, Nity Mods menu |
-| Bill split QR controls | DuitNow QR storage, Nity Mods menu |
-| Personal premium flags | Nity Mods menu |
-| Business premium flags | Nity Mods menu |
-| Remove local plan limits | Nity Mods menu |
-
-Dependencies are included automatically. Unselected optional features cannot be enabled by the in-app settings switch. Only selected feature menus appear under More → Nity Mods. Personal and Business are independent; enabling one preserves any existing paid access to the other. The limits patch is separate from both plan flags.
-
-## Menus
-
-- **DuitNow QR:** upload, preview, change or remove a saved bank/e-wallet QR.
-- **Payment reminders:** show/hide inline QR controls and choose the attachment default.
-- **Bill splits:** show/hide the QR shortcut. The existing WhatsApp sharing behavior stays unchanged.
-- **Local premium flags:** enabled by default as requested; can be turned off. This changes client-side feature gates only. It does not create a subscription or grant server-enforced quotas or permissions.
-- **About Nity Mods:** version, compatibility and test status.
-
-[Full feature catalog and possible additions](FEATURES.md).
-
-## Install this beta
-
-Repository: `https://github.com/nityanantan23/belanje-morphe-patches`
-
-Enable **pre-release** for this patch source in Morphe Manager to use the dev branch's beta metadata. Stable remains v0.1.0; the itemized patches are on the beta/dev source. The beta MPP can also be loaded manually in Morphe Desktop.
-
-Use the original supported APK, not a previously patched APK. The supplied file is a split-install base and requires the matching ABI/density APKs. No full installer or original APK is distributed here.
-
-## Compatibility
-
-- Original bundle SHA-256: `39583ecec5b86d9433aed9158f0261d17435d5d19ae8a2932a10000e5df91158`.
-- Android 7/API 24 or newer for the native helper; compatible Morphe Patcher 2.8.2+ required.
-- The patch disables downloaded Expo JavaScript updates so they cannot replace the embedded changes.
-- English and Malay More-section anchors are supported.
-
-The beta.3 startup fix has been confirmed on a phone; beta.5 selection combinations still need phone confirmation. Actual rendering, gallery selection, dark mode, accessibility and attachment handling need testing on a device. The compiled UI delta is exact-build-specific and rejects a different app bundle.
-
-## Build
-
-Requirements: Python 3.9+, JDK 21+, Android SDK platform/build-tools, javac and jar.
-
-```sh
-python3 scripts/build_mpp.py --out nity-mods-0.2.0-beta.5.mpp
-node tests/ui.test.cjs
+```text
+https://raw.githubusercontent.com/nityanantan23/nity-mods/main/patches-bundle.json
 ```
 
-The public Morphe Desktop JAR and Gson dependency are checksum-pinned. Kotlin is supplied by the Gradle 9.9.3 distribution. GitHub Packages credentials are not required.
+Both main and dev publish the same combined beta metadata. Select the app you want to patch and enable Expert mode to choose its individual patches. Morphe filters by package and supported version. You only need one Nity Mods source; remove a separate Shopee source from Morphe if already added.
 
-The generated `nity-ui.delta.gz` contains copy/edit instructions, new UI code and changed bytecode metadata, rather than the full original app bundle. Source UI edits require regenerating this delta from the original APK before building:
+## Supported apps
+
+| App | Supported version | Patches | Guide and source |
+| --- | --- | --- | --- |
+| Belanje | 5.7.0 (151), `com.aizztech.belanje` | 7 | [Belanje](apps/belanje/README.md) |
+| Shopee MY | 3.87.12 (38712), `com.shopee.my` | 10 | [Shopee MY](apps/shopee/README.md) |
+
+### Belanje
+
+- Nity Mods menu
+- DuitNow QR storage
+- Payment reminder QR
+- Bill split QR controls
+- Personal premium flags
+- Business premium flags
+- Remove local plan limits
+
+The plan flags affect local UI logic; backend permissions and quotas still apply.
+
+### Shopee MY
+
+- Nity rewards dashboard
+- Direct Coins navigation
+- Reward automation engine
+- Daily reward queue at 9 AM MY
+- Daily check-in assist (experimental)
+- Farm harvest assist
+- Farm 5-coin seed assist
+- Farm rainwater assist
+- Farm watering assist
+- Farm visible-friends assist
+
+Automation is opt-in, requires manually enabled Accessibility, and runs with Shopee visible and the phone unlocked. Farm references target 1440×3120 portrait. Lucky Draw, Poly/Go rolls and Live automation are not included. Full patched Shopee startup, login and actual claims remain untested.
+
+## Installation
+
+Use your own original matching full APK/split bundle. The combined MPP is a patch source, not an app installer. App package names are retained; a different signing key may require uninstalling the original app, which removes local data. See the app guides before installing.
+
+Existing Belanje releases and Git history are preserved after renaming the repository. The former Belanje repository URL redirects here. The separate Shopee repository is retained as a migration pointer; ongoing combined releases live here.
+
+## Build the combined bundle
+
+Requirements: Python 3.9+, JDK 21 or newer, Android SDK build-tools 37.0.0. Set `JAVA_HOME` and `ANDROID_HOME`.
 
 ```sh
-python3 -m venv .local/hermes-env
-.local/hermes-env/bin/pip install hermes-dec==0.1.8
-.local/hermes-env/bin/python scripts/prepare_ui_delta.py /path/to/original/Belanje.apk
+python3 scripts/combine_bundles.py
 ```
 
-The optional Apktool builder is retained from the first release but generates the old reminder-only patch. Use the MPP build for Nity Mods.
+The script checks pinned SHA-256 hashes of both published input bundles (downloaded into the ignored `bundles/` cache), preserves their app-specific extension/resource files, recompiles their JVM patch classes together into one Android DEX, and writes `dist/nity-mods-0.3.0-beta.2.mpp`, metadata and checksums. Morphe Desktop 2.6.3 is downloaded from its official release and its checksum is verified. Pass `--desktop-jar` to reuse a local copy.
 
-## Validation
+The original per-app source and build instructions are under `apps/`. This aggregation build does not recompile per-app extensions or alter their behavior. Update an app's source, rebuild its input MPP, then update the pinned aggregation checksum together for future changes. Original app APKs, QR images and signing keys are not included.
 
-- Java/native helper, Kotlin patch and Android DEX compilation.
-- UI tree tests for menu placement, reminder insertion, unchanged bill-split WhatsApp handler and premium-toggle behavior.
-- Independent Personal/Business plan selection, preserved existing paid access, and all 64 optional feature combinations.
-- Independent Hermes parser verifies the string tables, relocated function offsets, branches and footer hash.
-- Six original function bodies change: More, reminder composer, bill-split sheet, local plan hook, local limits hook and reminder share handler.
-- Official Morphe patch application checked against the supplied original base APK.
+## Verification and licensing
 
-## License
-
-GPL-3.0; see LICENSE and NOTICE. Third-party experimental patch, not an official Belanje or Morphe release. No personal QR image, bank details or original APK is included.
-
-### Startup regression test
-
-Beta.3 fixes unsafe register allocation in the earlier UI injector. New locals are placed before the original registers so outgoing function arguments and VM metadata keep their correct positions.
-
-With `hermes-dec==0.1.8` and Hermes v0.13.0 (HBC96) built from upstream commit `4b3bf912cc0f705b51b71ce1a5b8bd79b93a451b`:
-
-```sh
-python tests/hermes_registers.py /path/to/hermes /path/to/hermesc
-```
-
-This executes a compiled fixture through the production injector and checks calls with five arguments, return values, exceptions, and cached initialization. The previous register layout reproduces a runtime TypeError; the corrected layout passes. This is a Hermes VM regression test, not Android device validation.
+See [combined verification](verification/combined.json), [Shopee verification](apps/shopee/verification.json) and the Belanje guide. Source license notices are retained per app: Belanje GPL-3.0, Shopee AGPL-3.0-or-later. The combined distribution uses AGPL-3.0-or-later. Third-party patches; not endorsed by the app publishers or Morphe.

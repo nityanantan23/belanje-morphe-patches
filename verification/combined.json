@@ -1,0 +1,63 @@
+{
+  "version": "0.3.0-beta.2",
+  "apps": {
+    "belanje": {
+      "success": true,
+      "packageName": "com.aizztech.belanje",
+      "packageVersion": "5.7.0",
+      "isMount": false,
+      "appliedPatches": [
+        "Bill split QR controls",
+        "Business premium flags",
+        "DuitNow QR storage",
+        "Nity Mods menu",
+        "Payment reminder QR",
+        "Personal premium flags",
+        "Remove local plan limits"
+      ],
+      "failedPatches": [],
+      "stepResults": [
+        {
+          "step": "PATCHING",
+          "success": true
+        },
+        {
+          "step": "REBUILDING",
+          "success": true
+        }
+      ]
+    },
+    "shopee": {
+      "success": true,
+      "packageName": "com.shopee.my",
+      "packageVersion": "3.87.12",
+      "isMount": false,
+      "appliedPatches": [
+        "Daily check-in assist (experimental)",
+        "Daily reward queue at 9 AM MY",
+        "Direct Coins navigation",
+        "Farm 5-coin seed assist",
+        "Farm harvest assist",
+        "Farm rainwater assist",
+        "Farm visible-friends assist",
+        "Farm watering assist",
+        "Nity rewards dashboard"
+      ],
+      "failedPatches": [],
+      "stepResults": [
+        {
+          "step": "PATCHING",
+          "success": true
+        },
+        {
+          "step": "REBUILDING",
+          "success": true
+        }
+      ]
+    }
+  },
+  "patchCount": 17,
+  "mppSha256": "82dfedbb715a76eea64fbebecf3cf7a466fca6b1a4c9950f797e58badd9607da",
+  "fullShopeeRuntimeTested": false,
+  "appResourceIsolationPassed": true
+}
