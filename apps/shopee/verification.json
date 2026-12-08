@@ -1,120 +1,118 @@
 {
-  "bundle": "Shopee-MY-3.87.12-Nity-0.3.0-beta.1.mpp",
-  "bundleVersion": "0.3.0-beta.1",
-  "mppSha256": "a07f7ba57c547a3b01b002b0111334eb43c68c91caec0bd180d79735553b0abc",
-  "target": {
-    "package": "com.shopee.my",
-    "version": "3.87.12",
-    "versionCode": 38712,
-    "baseApkSha256": "040e1309f88b24f1cdcc8ab70a27e781823af3f65333a9b9602cc810eb276c37"
+  "version": "0.4.0-beta.1",
+  "package": "com.shopee.my",
+  "targetVersion": "3.87.12",
+  "testedDate": "2026-12-08",
+  "timezone": "Asia/Kuala_Lumpur",
+  "bundleSha256": "a699e6e77bcf4513251f75a4cd0b77213157fc0daee47d1e91e2de0f373d797c",
+  "patchCount": 20,
+  "shopeePatchCount": 13,
+  "shopeeRecommendedPatchCount": 6,
+  "belanjePatchCount": 7,
+  "phone": {
+    "signedUpdatePreservedAccount": true,
+    "installedInAppBuild": true,
+    "enabledAccessibilityServices": "none",
+    "dashboardInAppMode": true,
+    "nativeStartAndFarmSceneReached": true,
+    "farmNoFreeSeedHandled": "seed unavailable",
+    "farmAdapterDiscoveryHarvest": {
+      "method": "named Egret HarvestBtn normal touch event through temporary diagnostic connection",
+      "rewardConfirmation": "5 Coins",
+      "balanceBefore": 7,
+      "balanceAfter": 12,
+      "verifiedCredit": true
+    },
+    "secondMatureHarvestThroughIntegratedRunner": false,
+    "unclaimedDayCheckinPayout": false,
+    "verificationPuzzleCompletedByUser": true,
+    "finalPolicyTickerUpdateInstalled": false
   },
-  "patchCount": 10,
-  "basePatch": {
-    "success": true,
-    "packageName": "com.shopee.my",
-    "packageVersion": "3.87.12",
-    "isMount": false,
-    "appliedPatches": [
-      "Daily check-in assist (experimental)",
-      "Daily reward queue at 9 AM MY",
-      "Direct Coins navigation",
-      "Farm 5-coin seed assist",
-      "Farm harvest assist",
-      "Farm rainwater assist",
-      "Farm visible-friends assist",
-      "Farm watering assist",
-      "Nity rewards dashboard"
-    ],
-    "failedPatches": [],
-    "stepResults": [
-      {
-        "step": "PATCHING",
-        "success": true
-      },
-      {
-        "step": "REBUILDING",
-        "success": true
-      }
-    ]
+  "fixtures": {
+    "javascriptStateAndCapabilityChecksPassed": 12,
+    "javaVerificationAndMalaysiaBoundaryChecksPassed": 10
   },
-  "fullXapkPatch": {
-    "success": true,
-    "packageName": "com.shopee.my",
-    "packageVersion": "3.87.12",
-    "isMount": false,
-    "appliedPatches": [
-      "Daily check-in assist (experimental)",
-      "Daily reward queue at 9 AM MY",
-      "Direct Coins navigation",
-      "Farm 5-coin seed assist",
-      "Farm harvest assist",
-      "Farm rainwater assist",
-      "Farm visible-friends assist",
-      "Farm watering assist",
-      "Nity rewards dashboard"
-    ],
-    "failedPatches": [],
-    "stepResults": [
-      {
-        "step": "PATCHING",
-        "success": true
-      },
-      {
-        "step": "REBUILDING",
-        "success": true
-      }
-    ]
-  },
-  "selectionChecks": [
-    {
-      "mode": "none",
-      "selectedPatch": "Nity rewards dashboard",
-      "applied": [
+  "productionHasWebViewDebuggingProbe": false,
+  "privateRewardApiReplay": false,
+  "limits": [
+    "Check-in already claimed before testing",
+    "No available free 5-coin seed; live planting and new-plant watering unverified",
+    "A second mature harvest through the integrated runner was unavailable",
+    "Friend and rainwater actions remain optional legacy Accessibility features",
+    "Next-day scheduled run not yet observed"
+  ],
+  "patchRebuild": {
+    "shopee": {
+      "success": true,
+      "packageName": "com.shopee.my",
+      "packageVersion": "3.87.12",
+      "isMount": false,
+      "appliedPatches": [
+        "Daily reward queue at 9 AM MY",
+        "Direct Coins navigation",
+        "In-app Farm harvest and watering",
+        "In-app daily check-in",
+        "In-app reward runner",
         "Nity rewards dashboard"
       ],
-      "flags": [],
-      "passed": true
+      "failedPatches": [],
+      "stepResults": [
+        {
+          "step": "PATCHING",
+          "success": true
+        },
+        {
+          "step": "REBUILDING",
+          "success": true
+        }
+      ]
     },
-    {
-      "mode": "water",
-      "selectedPatch": "Farm watering assist",
-      "applied": [
-        "Farm watering assist"
+    "belanje": {
+      "success": true,
+      "packageName": "com.aizztech.belanje",
+      "packageVersion": "5.7.0",
+      "isMount": false,
+      "appliedPatches": [
+        "Bill split QR controls",
+        "Business premium flags",
+        "DuitNow QR storage",
+        "Nity Mods menu",
+        "Payment reminder QR",
+        "Personal premium flags",
+        "Remove local plan limits"
       ],
-      "flags": [
-        "farm_water"
+      "failedPatches": [],
+      "stepResults": [
+        {
+          "step": "PATCHING",
+          "success": true
+        },
+        {
+          "step": "REBUILDING",
+          "success": true
+        }
+      ]
+    },
+    "checkinOnly": {
+      "success": true,
+      "packageName": "com.shopee.my",
+      "packageVersion": "3.87.12",
+      "isMount": false,
+      "appliedPatches": [
+        "In-app daily check-in"
       ],
-      "passed": true
+      "failedPatches": [],
+      "stepResults": [
+        {
+          "step": "PATCHING",
+          "success": true
+        },
+        {
+          "step": "REBUILDING",
+          "success": true
+        }
+      ]
     }
-  ],
-  "androidGateTests": [
-    {
-      "selection": "all",
-      "passed": true,
-      "output": "PASS all: 14 strict-selection and Farm-action gate checks; no real taps dispatched."
-    },
-    {
-      "selection": "none",
-      "passed": true,
-      "output": "PASS none: 14 strict-selection and Farm-action gate checks; no real taps dispatched."
-    },
-    {
-      "selection": "water",
-      "passed": true,
-      "output": "PASS water: 14 strict-selection and Farm-action gate checks; no real taps dispatched."
-    },
-    {
-      "selection": "missing",
-      "passed": true,
-      "output": "PASS missing: 14 strict-selection and Farm-action gate checks; no real taps dispatched."
-    }
-  ],
-  "androidGateCheckCount": 56,
-  "engineTestsPassed": 9,
-  "recipeGuardChecksPassed": 4,
-  "mergedArm64Libraries": 167,
-  "directCoinsNavigationValidatedOnInstalledVersion": "3.86.41; routing module identical to supplied 3.87.12",
-  "fullTargetRuntimeTested": false,
-  "installedOrReplacedShopee": false,
-  "automaticDrawBoardgameOrLiveClaimsIncluded": false
+  },
+  "checkinOnlySelectionIsolationPassed": true
 }

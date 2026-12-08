@@ -33,6 +33,7 @@ public class ClaimService extends AccessibilityService {
     }
     static void tryDaily(){if(instance!=null)instance.maybeDaily();}
     void maybeDaily(){
+        if(InAppRunner.enabled(this))return;
         if(running||!available(this)||!RewardFeatures.enabled(this,"daily")||standaloneOwns(this)||!RewardsActivity.prefs(this).getBoolean("autoDaily",false))return;
         long now=System.currentTimeMillis();if(!DailyPolicy.due(now,RewardsActivity.prefs(this).getString("autoAttemptDay","")))return;
         KeyguardManager keyguard=(KeyguardManager)getSystemService(KEYGUARD_SERVICE);if(keyguard!=null&&keyguard.isKeyguardLocked())return;
@@ -63,6 +64,7 @@ public class ClaimService extends AccessibilityService {
     @Override public void onInterrupt(){if(running)finish("Interrupted");}
     @Override public void onDestroy(){finish(running?"Service disabled during session":null);for(Bitmap b:references.values())b.recycle();references.clear();instance=null;super.onDestroy();}
     void startSession(){
+        if(InAppRunner.enabled(this)){note("In-app runner selected; Accessibility runner is idle");return;}
         finish(null); if(!available(this))return;if(standaloneOwns(this)){note("Standalone assistant owns automation; this runner is idle");return;}
         if(!RewardFeatures.enabled(this,"checkin")&&!RewardFeatures.farm(this)){note("No claim actions selected in Morphe");return;}
         running=true;actions=0;attempted.clear();busy=false;deadline=SystemClock.elapsedRealtime()+180000;lastAction=SystemClock.elapsedRealtime();unknownSince=0;

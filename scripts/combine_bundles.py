@@ -15,18 +15,17 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = {
     'belanje-0.2.0-beta.5.mpp': '86d9f5816eae126ed8f4bfa640c67007ecef45a308aaf3d9be9a5cfc0951630e',
-    'shopee-0.3.0-beta.1.mpp': 'a07f7ba57c547a3b01b002b0111334eb43c68c91caec0bd180d79735553b0abc',
 }
 INPUT_URLS = {
     'belanje-0.2.0-beta.5.mpp': 'https://github.com/nityanantan23/nity-mods/releases/download/v0.2.0-beta.5/patches-0.2.0-beta.5.mpp',
-    'shopee-0.3.0-beta.1.mpp': 'https://github.com/nityanantan23/shopee-morphe-patches/releases/download/v0.3.0-beta.1/Shopee-MY-3.87.12-Nity-0.3.0-beta.1.mpp',
 }
 DESKTOP_SHA = '21f8c7a3f92a809d1d0f1927e6cd132eb3c0b5cc044341f55a3892ae90254628'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default='0.3.0-beta.2')
+    parser.add_argument('--version', default='0.4.0-beta.1')
+    parser.add_argument('--shopee-bundle', type=Path, required=True)
     parser.add_argument('--d8', type=Path)
     parser.add_argument('--desktop-jar', type=Path)
     args = parser.parse_args()
@@ -45,14 +44,18 @@ def main():
     entries = {}
     with tempfile.TemporaryDirectory() as temp:
         temp = Path(temp)
-        for index, (name, expected) in enumerate(INPUTS.items()):
+        sources = []
+        for name, expected in INPUTS.items():
             source = ROOT / 'bundles' / name
             if not source.exists():
                 source.parent.mkdir(parents=True, exist_ok=True)
                 urllib.request.urlretrieve(INPUT_URLS[name], source)
-            data = source.read_bytes()
-            if hashlib.sha256(data).hexdigest() != expected:
+            if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
                 raise ValueError(f'Input checksum mismatch: {name}')
+            sources.append(source)
+        sources.append(args.shopee_bundle.resolve())
+        for index, source in enumerate(sources):
+            data = source.read_bytes()
             with zipfile.ZipFile(source) as bundle:
                 for entry in bundle.namelist():
                     if entry.endswith('/') or entry == 'META-INF/MANIFEST.MF':
@@ -92,7 +95,7 @@ def main():
                 bundle.writestr(info, data)
     metadata = {
         'created_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-        'description': 'Nity Mods: Belanje 5.7.0 and Shopee MY 3.87.12; seventeen selectable patches. Experimental.',
+        'description': 'Nity Mods: Belanje 5.7.0 and Shopee MY 3.87.12; twenty selectable patches. Experimental.',
         'download_url': f'https://github.com/nityanantan23/nity-mods/releases/download/v{args.version}/{out.name}',
         'signature_download_url': '',
         'version': args.version,
@@ -101,12 +104,12 @@ def main():
     for app in ['belanje', 'shopee']:
         patch_list['patches'].extend(json.loads((ROOT / f'apps/{app}/patches-list.json').read_text())['patches'])
     names = [p['name'] for p in patch_list['patches']]
-    if len(names) != 17 or len(set(names)) != len(names):
-        raise ValueError('Expected seventeen distinct patches')
+    if len(names) != 20 or len(set(names)) != len(names):
+        raise ValueError('Expected twenty distinct patches')
     for filename, value in [('patches-bundle.json', metadata), ('patches-list.json', patch_list)]:
         (ROOT / filename).write_text(json.dumps(value, indent=2) + '\n')
         shutil.copy2(ROOT / filename, dist / filename)
-    checksums = {name: value for name, value in INPUTS.items()}
+    checksums = {source.name: hashlib.sha256(source.read_bytes()).hexdigest() for source in sources}
     checksums[out.name] = hashlib.sha256(out.read_bytes()).hexdigest()
     (dist / 'SHA256SUMS').write_text(''.join(f'{value}  {name}\n' for name, value in checksums.items()))
     print(f'{out}: {len(names)} patches, SHA256 {checksums[out.name]}')

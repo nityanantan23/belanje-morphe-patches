@@ -68,7 +68,7 @@ resourceFile("assets/nity-feature-selection").writeText("1")
 }
 
 @Suppress("unused")
-val reward_enginePatch=patch(name="Reward automation engine",description="Add the opt-in Accessibility runner and Stop control. Only separately selected claim features can act. Screenshots stay in memory. Requires manually enabling Accessibility.",default=false){
+val reward_enginePatch=patch(name="Accessibility reward engine (legacy)",description="Add the opt-in Accessibility runner and Stop control. Only separately selected claim features can act. Screenshots stay in memory. Requires manually enabling Accessibility.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(rewards_dashboardPatch)
     
@@ -112,7 +112,7 @@ flag.writeText("1")
 @Suppress("unused")
 val dailyPatch=patch(name="Daily reward queue at 9 AM MY",description="Allow an opt-in automatic attempt once daily after 9 AM Malaysia time, when Shopee is foreground and unlocked. Does not unlock the phone or claim invisibly.",default=true){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
-    dependsOn(reward_enginePatch)
+    dependsOn(app.nity.inapp.inAppEnginePatch)
     
     execute {
 val flag=resourceFile("assets/nity-features/daily")
@@ -122,7 +122,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val checkinPatch=patch(name="Daily check-in assist (experimental)",description="Attempt an explicitly labelled check-in control on the recognized Coins screen. Unclaimed-day runtime testing is still pending.",default=true){
+val checkinPatch=patch(name="Daily check-in assist (experimental)",description="Attempt an explicitly labelled check-in control on the recognized Coins screen. Unclaimed-day runtime testing is still pending.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     
@@ -134,7 +134,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val farm_harvestPatch=patch(name="Farm harvest assist",description="Tap Harvest Now only when the inspected Farm artwork and harvest control match. End on the reward confirmation. Requires the supported portrait layout.",default=true){
+val farm_harvestPatch=patch(name="Farm harvest assist",description="Tap Harvest Now only when the inspected Farm artwork and harvest control match. End on the reward confirmation. Requires the supported portrait layout.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     
@@ -146,7 +146,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val farm_plantPatch=patch(name="Farm 5-coin seed assist",description="Select and plant the available 5-coin seed on the recognized seed picker. Does not purchase seeds or guarantee a harvest time.",default=true){
+val farm_plantPatch=patch(name="Farm 5-coin seed assist",description="Select and plant the available 5-coin seed on the recognized seed picker. Does not purchase seeds or guarantee a harvest time.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     
@@ -158,7 +158,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val farm_rainPatch=patch(name="Farm rainwater assist",description="Collect the recognized free rainwater prompt. Unknown follow-up screens stop the runner.",default=true){
+val farm_rainPatch=patch(name="Farm rainwater assist",description="Collect the recognized free rainwater prompt. Unknown follow-up screens stop the runner.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     
@@ -170,7 +170,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val farm_waterPatch=patch(name="Farm watering assist",description="Allow up to three watering-control taps per session on the recognized own 5-coin plant. Stops on unknown or purchase prompts.",default=true){
+val farm_waterPatch=patch(name="Farm watering assist",description="Allow up to three watering-control taps per session on the recognized own 5-coin plant. Stops on unknown or purchase prompts.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     
@@ -182,7 +182,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val farm_friendsPatch=patch(name="Farm visible-friends assist",description="Give water only to recognized eligible game-friend controls visible on the first friends page. Does not sync contacts or send invitations. Scrolled layouts may stop the runner.",default=true){
+val farm_friendsPatch=patch(name="Farm visible-friends assist",description="Give water only to recognized eligible game-friend controls visible on the first friends page. Does not sync contacts or send invitations. Scrolled layouts may stop the runner.",default=false){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(reward_enginePatch)
     

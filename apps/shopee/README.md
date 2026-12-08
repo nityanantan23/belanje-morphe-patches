@@ -1,84 +1,51 @@
-> This app is included in [Nity Mods](../../README.md). Use the combined source for new installations.
+# Shopee MY — in-app Morphe runner
 
-# Shopee MY 3.87.12 — Nity Morphe patches
+Included in [Nity Mods](../../README.md), targeting **com.shopee.my 3.87.12 (38712)** only.
 
-Bundle version: **0.3.0-beta.1**. Target: **com.shopee.my 3.87.12 (38712)**, from the supplied XAPK.
+## Recommended selection
 
-## GitHub release and Morphe source
+Use Morphe Expert mode and Recommended patches. This selects six patches:
 
-Download the [beta release](https://github.com/nityanantan23/nity-mods/releases/tag/v0.3.0-beta.2).
+- Nity rewards dashboard
+- Direct Coins navigation
+- Daily reward queue at 9 AM MY
+- In-app reward runner
+- In-app daily check-in
+- In-app Farm harvest and watering
 
-For a remote source in Morphe, use:
+The legacy Accessibility engine and six legacy action selections are now disabled by default. They remain available individually. When the in-app runner is selected, the legacy runner stays idle. The recommended build adds no Accessibility service and requires no Accessibility grant or standalone assistant.
 
-`https://raw.githubusercontent.com/nityanantan23/nity-mods/main/patches-bundle.json`
+Long-press Shopee’s launcher icon → Coin rewards → Start in-app runner. Enable Automatic daily session for one attempt per Malaysian calendar day after 09:00 when Shopee is visible and the phone is unlocked. While foreground, the due time is checked every 30 seconds; paused apps do not run. This is not silent locked-phone background claiming. STOP is attached to Shopee’s own window; leaving the app stops a session.
 
-The release contains the exact tested MPP, source ZIP, patch list and verification report. Original Shopee APK/XAPK files are not distributed.
+## Execution
 
-## Install the patch source
+Check-in runs first against the live Coins native views. The runner presses an available explicitly labelled check-in control once, or moves on when no such control is present. It does not reset the claimed state. Farm is opened through the live Coins entry.
 
-1. In Morphe, open **Sources → + → Local** and select `nity-mods-0.3.0-beta.2.mpp`.
-2. Enable **Expert mode** to choose individual patches.
-3. Select Shopee 3.87.12 and provide the original `Shopee-MY-12-12-Birthday-Sale-3.87.12.xapk`. Use the full XAPK: it includes the native libraries missing from a base-only APK. The complete XAPK merge/patch/rebuild was tested with Morphe Desktop 2.6.3.
-4. Choose the patches below and build. Dependencies are added automatically.
-5. Review the installation result before installing. This bundle retains the `com.shopee.my` package name. A differently signed installed copy can require uninstalling it, which removes its local data. No Shopee installation was replaced during this work.
+Farm runs only in the visible `https://games.shopee.com.my/farm/` WebView. The bundled script locates the game’s Egret scene controls and dispatches their normal touch events, without screenshots, screen-coordinate templates, private reward API requests, balance edits or quota changes.
 
-Morphe documents [local patch sources](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md#local), [Expert mode selections](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patching-expert-mode.md#4-select-patches), and [split-bundle merging](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patching-expert-mode.md#optimize-for-device-architecture).
+It handles a ready Harvest Now control, a recognized available free 5-coin seed with verified selection, and up to three own-plant watering actions. An action is not retried until the expected water state changes. Missing/ambiguous controls, sold-out seeds, unconfirmed selection, unknown dialogs, login or verification stop the session. Limits: 90 seconds and eight actions. Reward confirmations end the run.
 
-## Ten separate selections
+Friend assistance and rainwater remain **legacy-only** for this release. Lucky Draw, Poly/Go rolls and Live automation are not included. The hosted game can change independently of the APK, so unknown structures stop instead of guessing.
 
-| Patch | What it adds | Dependency |
-|---|---|---|
-| Nity rewards dashboard | Coin rewards app-icon shortcut, manual coin journal and optional local reminders | None |
-| Direct Coins navigation | Opens the registered `/shopee-coins` page directly | Dashboard |
-| Reward automation engine | Opt-in Accessibility runner, screen matching and floating STOP control | Dashboard |
-| Daily reward queue at 9 AM MY | Allows one automatic attempt per Malaysian calendar day, after 9 AM, while Shopee is visible and unlocked | Engine |
-| Daily check-in assist (experimental) | Attempts an explicitly labelled check-in control on the recognized Coins screen | Engine |
-| Farm harvest assist | Recognizes Farm artwork and Harvest Now; stops on a reward confirmation | Engine |
-| Farm 5-coin seed assist | Selects and plants the available 5-coin seed in the recognized picker | Engine |
-| Farm rainwater assist | Collects the inspected free rainwater prompt | Engine |
-| Farm watering assist | Allows up to three own-plant watering taps per session | Engine |
-| Farm visible-friends assist | Gives water to recognized eligible game friends visible on the first page | Engine |
+## Phone evidence and limits
 
-The dashboard and action capabilities are selected by default; the engine is pulled in when an action requires it. Dashboard-only and individual feature selections are supported. Unselected capabilities are absent from the APK's immutable capability assets and cannot be enabled through app preferences. A missing configuration file does not unlock them.
+On 8 December 2026, the diagnostic Farm adapter invoked the actual game’s ready Harvest control. Shopee displayed **5 Coins**, and the Coins balance increased **7 → 12**. This action used the same game-event mechanism as the production adapter, through the temporary diagnostic connection. That is separate from testing a second mature harvest through the integrated runner; no second ripe plant was available.
 
-## Open and configure the dashboard
+The integrated build installed in place with Morphe’s signing identity and retained the account. Android reported no enabled Accessibility services. Its native dashboard, manual start and Farm unavailable-seed state were observed. A verification puzzle was completed manually by the user.
 
-Open the patched app once. Long-press its launcher icon and choose **Coin rewards**.
+Today’s check-in was already claimed, so an unclaimed-day check-in payout is **not verified**. The current picker had no free 5-coin seed, so live planting and subsequent watering of a new plant remain unverified. Watering limits/state changes, duplicate harvest prevention, origin/visibility guards and unknown dialogs are covered by 12 JavaScript fixture checks; verification and Malaysia 09:00 boundaries have 10 Java checks. Fixtures do not establish server reward credit.
 
-For automation, enable **Nity reward claim assistant** manually in Android **Accessibility → Installed apps**, then return to the dashboard. Automation requires Android 11 or newer. Start manually, or turn on **Automatic daily session** for the 9 AM Malaysia queue.
+See [verification](verification.json) for the final release test record. Original APK/XAPK files, signed app builds, account screenshots, tokens and signing keys are not distributed. Temporary WebView debugging used for discovery is absent from the production extension.
 
-The daily queue is opt-in. It does not unlock your phone or claim invisibly behind other apps. It starts once when Shopee is in front after the due time. Sessions stop after three minutes, twelve actions, leaving Shopee, verification prompts, screenshot failure, or an unrecognized screen. Android may delay the reminder notification. A manual retry remains available after an automatic attempt.
+## Build
 
-A reward confirmation ends the session. Automatically closing the confirmation and replanting again in that same session is not implemented.
+From the repository root, with JDK 25, Python 3.9+, Android platform 36 and build-tools 37.0.0:
 
-## Using the existing Nity Coin Assistant
+```sh
+python3 apps/shopee/scripts/build_mpp.py
+node apps/shopee/tests/farm-runner.test.cjs
+```
 
-If the standalone Nity Coin Assistant Accessibility service is enabled, this patched runner stays idle and its Start button opens the standalone dashboard. The standalone app keeps its own settings; Morphe selections control the runner inside the patched app.
+The build compiles both generated legacy Kotlin and the custom `app/nity/inapp/InAppPatches.kt`, then the Java extension and its bundled Farm adapter. It uses pinned official Morphe Desktop 2.6.3 and Gson artifacts, and Kotlin 2.4.21 from Gradle 9.9.3. A Gradle wrapper is supplied by the Belanje project. No original APK is needed to compile a patch source.
 
-To test these Morphe selections specifically, disable the standalone Accessibility service and enable the service belonging to patched Shopee. This keeps one runner in charge. It does not require uninstalling the standalone app.
-
-## Current limits
-
-- The direct Coins route was opened successfully in the installed 3.86.41 app. The relevant route module is byte-identical in the supplied 3.87.12 package. Opening the route in a complete patched 3.87.12 runtime remains untested.
-- Unclaimed-day check-in testing is pending. The existing check-in was already claimed during inspection.
-- Farm visual references are bound to the inspected **1440×3120 portrait layout**. Layout changes, scrolled friend lists, bundles or unfamiliar animations can stop a run. Friend assistance does not sync contacts, send invitations or scan every friend page.
-- Lucky Draw, Poly/Shopee Go rolls and Live claim automation are **not included**. Static module names alone do not establish a valid active campaign or a claim-ready control. The dashboard includes the official Shopee Go information-page shortcut only.
-- There are no private reward API calls, fabricated balances, quota changes or watch-time changes. The journal remains a manual local record.
-
-## Verification completed
-
-- Compiled ten compatible Morphe patches and generated patch metadata.
-- Applied/rebuilt against both the extracted 3.87.12 base APK and the **complete supplied XAPK**. The merged output contains all 167 ARM64 native libraries.
-- Verified dashboard-only and watering-only patch selections. The latter contains only the watering capability flag plus its engine/dashboard dependencies.
-- **56 Android checks passed** across all capabilities, no capabilities, watering-only and missing-configuration fixtures. These used the actual generated capability assets and compiled extension; the test runner dispatched no real taps.
-- Nine Studio engine tests and four recipe-validation guard cases passed.
-
-The full patched Shopee app has **not** been installed, launched or tested for login and actual coin claims. Compilation, patch application and capability tests do not establish complete runtime compatibility.
-
-The Studio project is `Shopee MY 3.87.12 Nity rewards`. The source ZIP contains the recipe, generated Kotlin, Java extension and reference assets. It excludes the original APKs, generated APK outputs and signing keys.
-
-## Source and build provenance
-
-`patches.json` is the Nity Patch Studio recipe; `patches/` contains the generated Kotlin patches and resources, and `extensions/` contains the Android Java companion. This export is a Studio project, not a standalone Gradle project. Compile it using Nity Patch Studio's project build pipeline. The published MPP was compiled with Morphe Desktop 2.6.3 (patcher 2.8.2), Kotlin 2.4.21, Java 25 and Android build-tools 37.0.0.
-
-The verified release binary SHA-256 is `a07f7ba57c547a3b01b002b0111334eb43c68c91caec0bd180d79735553b0abc`. See `verification.json` for completed checks and their limits.
+`patches.json` records the selection manifest; the custom Kotlin is maintained alongside generated Kotlin. Do not regenerate the legacy Kotlin through an older Studio template: it would overwrite the changed defaults and daily dependency. Build this source using the supplied script.
