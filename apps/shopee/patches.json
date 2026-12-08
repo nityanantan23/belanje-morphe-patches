@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Shopee MY 3.87.12 Nity rewards",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0-beta.2",
   "package": "com.shopee.my",
   "appName": "Shopee",
   "appVersion": "3.87.12",
@@ -49,8 +49,8 @@
     },
     {
       "id": "daily",
-      "name": "Daily reward queue at 9 AM MY",
-      "description": "Allow an opt-in automatic attempt once daily after 9 AM Malaysia time, when Shopee is foreground and unlocked. Does not unlock the phone or claim invisibly.",
+      "name": "Daily reward queue (Malaysia time)",
+      "description": "Opt-in once-daily foreground attempt at a chosen Malaysia time, default 09:00.",
       "type": "shopee_reward_feature",
       "default": true,
       "dependencies": [
@@ -162,6 +162,16 @@
       "dependencies": [
         "inapp_engine"
       ]
+    },
+    {
+      "id": "inapp_draw",
+      "name": "In-app Tap & Win free taps",
+      "description": "Free taps for the manually joined Trip.com campaign through 12 Dec 2026. Start on its visible page; no paid taps.",
+      "default": false,
+      "dependencies": [
+        "inapp_engine"
+      ],
+      "implementation": "patches/src/main/kotlin/app/nity/inapp/InAppPatches.kt"
     }
   ],
   "buildBackend": "scripts/build_mpp.py (custom in-app Kotlin source included)"

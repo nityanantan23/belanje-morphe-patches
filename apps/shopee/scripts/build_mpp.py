@@ -11,7 +11,7 @@ def download(url,path,sha):
  if hashlib.sha256(path.read_bytes()).hexdigest()!=sha:raise ValueError('Unexpected checksum: '+path.name)
  return path.resolve()
 def main():
- p=argparse.ArgumentParser();p.add_argument('--desktop-jar',type=Path);p.add_argument('--kotlin-lib-dir',type=Path);p.add_argument('--version',default='0.4.0-beta.1');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--desktop-jar',type=Path);p.add_argument('--kotlin-lib-dir',type=Path);p.add_argument('--version',default='0.4.0-beta.2');a=p.parse_args()
  build=ROOT/'.local/build';build.mkdir(parents=True,exist_ok=True)
  desktop=download('https://github.com/MorpheApp/morphe-desktop/releases/download/v2.6.3/morphe-desktop-2.6.3-all.jar',a.desktop_jar or ROOT/'.local/morphe-desktop-2.6.3-all.jar',DESKTOP_SHA)
  gson=download('https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar',ROOT/'.local/gson.jar',GSON_SHA)

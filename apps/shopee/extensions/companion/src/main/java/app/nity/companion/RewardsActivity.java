@@ -51,13 +51,13 @@ public class RewardsActivity extends Activity {
     static PendingIntent alarm(Context c){return PendingIntent.getBroadcast(c,NOTIFY,new Intent(c,RewardsReceiver.class).setAction("app.nity.REWARD_REMINDER"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
     static void schedule(Context c){
         AlarmManager manager=(AlarmManager)c.getSystemService(ALARM_SERVICE);if(manager==null)return;
-        manager.cancel(alarm(c));boolean auto=ClaimService.available(c)&&RewardFeatures.enabled(c,"daily")&&prefs(c).getBoolean("autoDaily",false);if(!prefs(c).getBoolean("reminder",false)&&!auto)return;
+        manager.cancel(alarm(c));boolean auto=(InAppRunner.enabled(c)||ClaimService.available(c))&&RewardFeatures.enabled(c,"daily")&&prefs(c).getBoolean("autoDaily",false);if(!prefs(c).getBoolean("reminder",false)&&!auto)return;
         Calendar next=Calendar.getInstance();next.set(Calendar.HOUR_OF_DAY,prefs(c).getInt("hour",9));next.set(Calendar.MINUTE,prefs(c).getInt("minute",0));next.set(Calendar.SECOND,0);next.set(Calendar.MILLISECOND,0);
         if(next.getTimeInMillis()<=System.currentTimeMillis())next.add(Calendar.DAY_OF_YEAR,1);
-        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,auto?DailyPolicy.next(System.currentTimeMillis()):next.getTimeInMillis(),alarm(c));
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,auto?DailyPolicy.next(System.currentTimeMillis(),prefs(c).getInt("autoHour",9),prefs(c).getInt("autoMinute",0)):next.getTimeInMillis(),alarm(c));
     }
     static void notifyReminder(Context c){
-        boolean auto=ClaimService.available(c)&&RewardFeatures.enabled(c,"daily")&&prefs(c).getBoolean("autoDaily",false);
+        boolean auto=(InAppRunner.enabled(c)||ClaimService.available(c))&&RewardFeatures.enabled(c,"daily")&&prefs(c).getBoolean("autoDaily",false);
         if(!prefs(c).getBoolean("reminder",false)&&!auto)return;
         if(auto)ClaimService.tryDaily();
         if(Build.VERSION.SDK_INT>=33&&c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){schedule(c);return;}
@@ -84,21 +84,33 @@ public class RewardsActivity extends Activity {
         if(RewardFeatures.enabled(this,"direct_coins")){LinearLayout navigation=card();navigation.addView(text("Coins rewards",18,TEXT,true));space(navigation,7);navigation.addView(text("Open Shopee's Coins page directly, then review the rewards available to your account.",13,MUTED,false));addButton(navigation,"Open Coins rewards",()->openCoins(this),true);}
         if(InAppRunner.enabled(this)||ClaimService.available(this)){
             LinearLayout queue=card();queue.addView(text("Daily automation",18,TEXT,true));space(queue,8);
-            queue.addView(text("9:00 AM · Malaysia time. Runs once when Shopee is visible and your phone is unlocked, starting from Shopee Home. If locked or another app is open, it waits until Shopee opens. Android may delay the notification.",13,MUTED,false));
+            queue.addView(text("Malaysia time. Runs once per day after your chosen time when Shopee is visible and unlocked. If locked or another app is open, it waits. Changing the time does not reset an attempt already made today.",13,MUTED,false));
             Switch auto=new Switch(this);auto.setText(RewardFeatures.enabled(this,"daily")?"Automatic daily session":"Daily automation not selected in Morphe");auto.setTextColor(TEXT);auto.setPadding(0,dp(14),0,dp(10));auto.setChecked(RewardFeatures.enabled(this,"daily")&&prefs(this).getBoolean("autoDaily",false));auto.setEnabled(RewardFeatures.enabled(this,"daily"));queue.addView(auto);
             auto.setOnCheckedChangeListener((view,value)->{prefs(this).edit().putBoolean("autoDaily",value).apply();schedule(this);if(value&&Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},34919);});
+            if(InAppRunner.enabled(this))addButton(queue,String.format(Locale.US,"Daily run time · %02d:%02d MY",prefs(this).getInt("autoHour",9),prefs(this).getInt("autoMinute",0)),()->new TimePickerDialog(this,(picker,h,m)->{prefs(this).edit().putInt("autoHour",h).putInt("autoMinute",m).apply();schedule(this);render();},prefs(this).getInt("autoHour",9),prefs(this).getInt("autoMinute",0),true).show(),false);
             queue.addView(text(InAppRunner.enabled(this)?"Runner: in-app — no Accessibility":ClaimService.standaloneOwns(this)?"Runner: standalone Nity Coin Assistant (this service stays idle)":"Runner: Accessibility assistant",12,MUTED,true));space(queue,10);
             queue.addView(text(InAppRunner.enabled(this)?"In-app check-in: "+(InAppRunner.flag(this,"checkin")?"selected":"not selected")+"\nIn-app Farm: "+(InAppRunner.flag(this,"farm")?"selected":"not selected"):RewardFeatures.summary(this),13,MUTED,false));
             if(!InAppRunner.enabled(this))addButton(queue,"Open official Shopee Go page",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://shopee.com.my/m/99shopee-go")).setPackage(ClaimService.TARGET)),false);
             space(queue,8);queue.addView(text(InAppRunner.enabled(this)?"Uses Shopee’s live views and named Farm controls. No screenshots or Accessibility. Unknown dialogs stop the run. Rewards count only after Shopee confirms them.":"Farm controls depend on matching the inspected phone layout. Reward confirmations end the session. Draws, boardgame turns and Live claims are not automated yet. No reward is counted as earned until Shopee confirms it.",12,MUTED,false));
             LinearLayout assist=card();assist.addView(text("Free reward claim assistant",18,TEXT,true));space(assist,8);
-            assist.addView(text(InAppRunner.enabled(this)?"Run selected check-in and Farm actions inside Shopee. Keep it open and unlocked. The runner stops after 90 seconds, eight actions or an unknown state. Planting requires an available free 5-coin seed.":"Run the check-in and Farm actions selected in Morphe. Keep Shopee open and the phone unlocked. Stops after 3 minutes or an unknown screen. Farm recognition currently supports the inspected 1440×3120 portrait layout.",13,MUTED,false));
+            assist.addView(text(InAppRunner.enabled(this)?"Run selected check-in and Farm actions inside Shopee. Keep it open and unlocked. The runner stops after 90 seconds, eight actions or an unknown state. The highest available free coin seed is chosen first.":"Run the check-in and Farm actions selected in Morphe. Keep Shopee open and the phone unlocked. Stops after 3 minutes or an unknown screen. Farm recognition currently supports the inspected 1440×3120 portrait layout.",13,MUTED,false));
             space(assist,10);assist.addView(text(InAppRunner.enabled(this)?InAppRunner.status(this):ClaimService.status(this),13,TEXT,true));
             addButton(assist,InAppRunner.enabled(this)?"Start in-app runner":"Start claim assistant",()->{if(InAppRunner.enabled(this))InAppRunner.begin(this);else ClaimService.begin(this);},true);
             addButton(assist,"Stop claim assistant",()->{InAppRunner.stop("Stopped by you");ClaimService.cancel();render();},false);
             if(!InAppRunner.enabled(this))addButton(assist,"Accessibility settings",()->startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)),false);
             space(assist,8);assist.addView(text(InAppRunner.enabled(this)?"STOP is attached to the app window during a session. No Accessibility permission, screenshot capture, automatic purchases, contact sync or balance edits.":"You enable Accessibility yourself. A floating STOP control remains visible during a session. No automatic purchases or balance edits. Screenshots are processed in memory on your phone.",12,MUTED,false));
         }
+        if(InAppRunner.flag(this,"draw")){
+            LinearLayout draw=card();draw.addView(text("Tap & Win · joined campaign",18,TEXT,true));space(draw,8);
+            draw.addView(text("Trip.com campaign, ending 12 Dec 2026. Open its page in Shopee Prizes first, then tap its NITY button. Free taps may award tickets or vouchers. The runner waits for Shopee’s counter and prize confirmation.",13,MUTED,false));
+            Switch joined=new Switch(this);joined.setText("I reviewed and joined this Trip.com campaign");joined.setTextColor(TEXT);joined.setChecked(prefs(this).getBoolean("joinedTripDec2026",false));draw.addView(joined);
+            joined.setOnCheckedChangeListener((v,value)->{prefs(this).edit().putBoolean("joinedTripDec2026",value).apply();if(!value)InAppRunner.stop("Campaign automation disabled");});
+            addButton(draw,"Run free taps on the open campaign",()->InAppRunner.beginDraw(this),true);
+        }
+        LinearLayout activities=card();activities.addView(text("More reward activities",18,TEXT,true));space(activities,8);
+        activities.addView(text("Shopee Go: free turns and redemption require inspection of the active game. Paid extra turns are excluded.\nShopee Live: watch the eligible stream normally and claim when its countdown ends; automation is still being validated.\nPrizes: Candy, Bubble and Fruity can offer rewards after gameplay.\nPurchase reviews and cashback require real eligible purchases.",13,MUTED,false));
+        addButton(activities,"Open Shopee Go",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://shopee.com.my/m/99shopee-go")).setPackage(ClaimService.TARGET)),false);
+        addButton(activities,"Open Shopee Prizes",()->startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://shopee.com.my/m/44shopee-prizes")).setPackage(ClaimService.TARGET)),false);
         LinearLayout daily=card();daily.addView(text("Your daily check-in",18,TEXT,true));space(daily,7);daily.addView(text(label(this,"dailyTask","Open the app and check rewards available to your account."),14,MUTED,false));
         boolean done=today().equals(prefs(this).getString("checkedDate",""));space(daily,14);daily.addView(text(done?"Recorded as checked today":"Not recorded today",13,done?ACCENT:MUTED,true));
         addButton(daily,"Open "+label(this,"appName","app"),()->openApp(this),true);

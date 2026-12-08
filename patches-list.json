@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0-beta.2",
   "patches": [
     {
       "name": "Bill split QR controls",
@@ -290,8 +290,8 @@
       "options": []
     },
     {
-      "name": "Daily reward queue at 9 AM MY",
-      "description": "Allow an opt-in automatic attempt once daily after 9 AM Malaysia time, when Shopee is foreground and unlocked. Does not unlock the phone or claim invisibly.",
+      "name": "Daily reward queue (Malaysia time)",
+      "description": "Run once daily after the time chosen in Nity Mods, in Malaysia time. Shopee must be visible and unlocked. Default 09:00.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -515,8 +515,40 @@
     },
     {
       "name": "In-app Farm harvest and watering",
-      "description": "Use named Egret game controls to harvest, select a free available 5-coin seed and water up to three times. Unknown dialogs stop. No private reward API calls or Accessibility.",
+      "description": "Use named Egret game controls to harvest, select the highest available free coin seed and water up to three times. Unknown dialogs stop. No private reward API calls or Accessibility.",
       "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.shopee.my",
+          "name": "Shopee",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.87.12",
+              "versionCodes": {
+                "ARM64_V8A": 38712,
+                "ARMEABI_V7A": 38712,
+                "X86_64": 38712,
+                "X86": 38712
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "In-app Tap & Win free taps",
+      "description": "Free taps on the manually joined Trip.com campaign through 12 Dec 2026. Start from its visible page; waits for counter and prize confirmation. Other campaigns stop. Opt-in, no purchases.",
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {

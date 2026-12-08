@@ -24,7 +24,7 @@ DESKTOP_SHA = '21f8c7a3f92a809d1d0f1927e6cd132eb3c0b5cc044341f55a3892ae90254628'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default='0.4.0-beta.1')
+    parser.add_argument('--version', default='0.4.0-beta.2')
     parser.add_argument('--shopee-bundle', type=Path, required=True)
     parser.add_argument('--d8', type=Path)
     parser.add_argument('--desktop-jar', type=Path)
@@ -95,7 +95,7 @@ def main():
                 bundle.writestr(info, data)
     metadata = {
         'created_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-        'description': 'Nity Mods: Belanje 5.7.0 and Shopee MY 3.87.12; twenty selectable patches. Experimental.',
+        'description': 'Nity Mods: Belanje 5.7.0 and Shopee MY 3.87.12; twenty-one selectable patches. Experimental.',
         'download_url': f'https://github.com/nityanantan23/nity-mods/releases/download/v{args.version}/{out.name}',
         'signature_download_url': '',
         'version': args.version,
@@ -104,8 +104,8 @@ def main():
     for app in ['belanje', 'shopee']:
         patch_list['patches'].extend(json.loads((ROOT / f'apps/{app}/patches-list.json').read_text())['patches'])
     names = [p['name'] for p in patch_list['patches']]
-    if len(names) != 20 or len(set(names)) != len(names):
-        raise ValueError('Expected twenty distinct patches')
+    if len(names) != 21 or len(set(names)) != len(names):
+        raise ValueError('Expected twenty-one distinct patches')
     for filename, value in [('patches-bundle.json', metadata), ('patches-list.json', patch_list)]:
         (ROOT / filename).write_text(json.dumps(value, indent=2) + '\n')
         shutil.copy2(ROOT / filename, dist / filename)

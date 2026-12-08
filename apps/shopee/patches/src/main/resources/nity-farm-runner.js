@@ -23,12 +23,15 @@
  if(picker){
   var crops=nodes.filter(n=>n.name==='cropItem');
   function hasName(n,text){var todo=[n],count=0;while(todo.length&&count++<100){var x=todo.pop();if(x.name==='cropItemName'&&x.text===text)return true;todo.push(...(x.$children||[]));}return false;}
-  var seed=unique(crops.filter(n=>hasName(n,'5 Coins')&&n.enabled!==false&&n.SeedPriceBox&&!visible(n.SeedPriceBox)&&n.RemindBtn&&!visible(n.RemindBtn)));
+  function coinAmount(n){var todo=[n],count=0;while(todo.length&&count++<100){var x=todo.pop();if(x.name==='cropItemName'&&typeof x.text==='string'){var m=x.text.trim().match(/^(\d+) Coins?(?:\s+OR\s+.+)?$/i);if(m)return Number(m[1]);}todo.push(...(x.$children||[]));}return 0;}
+  var eligible=crops.filter(n=>(n.currentState==='normal'||n.currentState==='chosen')&&coinAmount(n)>0&&n.enabled!==false&&n.SeedPriceBox&&!visible(n.SeedPriceBox)&&n.RemindBtn&&!visible(n.RemindBtn));
+  eligible.sort((a,b)=>coinAmount(b)-coinAmount(a));
+  var seed=eligible[0];
   if(!seed)return result('seed_unavailable');
-  if(!state.selected){var r=fire(seed,'select_free_5_coin_seed');if(r.status==='action')state.selected=true;return r;}
+  if(!state.selected){var r=fire(seed,'select_highest_free_coin_seed');if(r.status==='action')state.selected=true;return r;}
   // Selection must visibly change before Choose can be invoked. Never trust the earlier tap alone.
-  if(seed.selected!==true&&seed.currentState!=='selected')return result('selection_unconfirmed');
-  if(!state.planted){var r=fire(picker.ChooseBtn,'plant_free_5_coin_seed');if(r.status==='action')state.planted=true;return r;}
+  if(seed.selected!==true&&seed.currentState!=='chosen')return result('selection_unconfirmed');
+  if(!state.planted){var r=fire(picker.ChooseBtn,'plant_highest_free_coin_seed');if(r.status==='action')state.planted=true;return r;}
   return result('waiting_for_plant');
  }
  if(popOpen)return result('unknown_dialog');
@@ -50,5 +53,5 @@
  if(state.water>=3)return result('watering_complete',{waterActions:state.water,remaining:remaining});
  if(available<=0)return result('no_water',{remaining:remaining});
  if(control.isWatering)return result('watering_busy');
- var r=fire(kettle,'water');if(r.status==='action'){state.water++;state.pending={available:available,remaining:remaining,at:Date.now()};}return r;
+ var r=fire(control,'water');if(r.status==='action'){state.water++;state.pending={available:available,remaining:remaining,at:Date.now()};}return r;
 })(__NITY_OPTIONS__)

@@ -18,8 +18,18 @@ val inAppCheckinPatch=patch(name="In-app daily check-in",description="Use the li
  execute { resourceFile("assets/nity-inapp-checkin").writeText("1") }
 }
 @Suppress("unused")
-val inAppFarmPatch=patch(name="In-app Farm harvest and watering",description="Use named Egret game controls to harvest, select a free available 5-coin seed and water up to three times. Unknown dialogs stop. No private reward API calls or Accessibility.",default=true){
+val inAppFarmPatch=patch(name="In-app Farm harvest and watering",description="Use named Egret game controls to harvest, select the highest available free coin seed and water up to three times. Unknown dialogs stop. No private reward API calls or Accessibility.",default=true){
  compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
  dependsOn(inAppEnginePatch)
  execute { resourceFile("assets/nity-inapp-farm").writeText("1") }
+}
+
+@Suppress("unused")
+val inAppDrawPatch=patch(name="In-app Tap & Win free taps",description="Free taps on the manually joined Trip.com campaign through 12 Dec 2026. Start from its visible page; waits for counter and prize confirmation. Other campaigns stop. Opt-in, no purchases.",default=false){
+ compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
+ dependsOn(inAppEnginePatch)
+ execute {
+  resourceFile("assets/nity-inapp-draw").writeText("1")
+  resourceFile("assets/nity-draw-runner.js").writeBytes(InAppResource::class.java.getResourceAsStream("/nity-draw-runner.js")!!.readBytes())
+ }
 }

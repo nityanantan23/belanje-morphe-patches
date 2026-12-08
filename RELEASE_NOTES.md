@@ -1,11 +1,13 @@
-# Nity Mods 0.4.0-beta.1 — Shopee in-app runner
+# Nity Mods 0.4.0-beta.2
 
-One source for Belanje 5.7.0 and Shopee MY 3.87.12: 20 selectable patches total. Belanje’s seven patches are unchanged. Shopee adds three in-app selections (engine, check-in, Farm), with six recommended patches and the previous Accessibility features opt-in.
+One Morphe source, two apps: Belanje 5.7.0 (7 unchanged patches), Shopee MY 3.87.12 (14 patches). Six recommended Shopee selections use the in-app runner without Accessibility.
 
-The recommended Shopee build requires no Accessibility service or screenshot recognition. It uses live Coins views and the allowlisted Farm Egret scene. Sessions are foreground-only, bounded, include STOP and stop for unknown states/verification. The daily queue runs after 09:00 Malaysia time when Shopee is visible and unlocked.
+- Check-in followed by Farm using live native views and named game controls.
+- Highest available free coin-labelled seed first; sold-out, locked and paid seeds excluded.
+- Configurable daily automation time in Malaysia time, default 09:00; one foreground attempt per day. Changing time does not reset today's attempt.
+- Optional joined-campaign Tap & Win free taps, separately selected and started on its open page. Campaign-bound through 12 December; no paid taps or new campaign enrollment.
+- More reward activities listed with support status. Go Play Now returned Home; Live showed a network error, so those automation paths are pending.
 
-Phone discovery test: the named Farm Harvest Now control produced a 5 Coins confirmation and balance 7 → 12. The integrated runner was also installed in place without Accessibility and reached the unavailable-seed state. A second mature harvest through the integrated runner remains untested. Today’s check-in was already claimed; unclaimed-day check-in credit, planting and live watering of a new plant remain pending. No available free 5-coin seed was present. See apps/shopee/README.md and verification reports.
+Discovery evidence: Farm rewarded 5 coins (wallet 7 → 12); five draw taps rewarded three coins plus a ticket and voucher (wallet 12 → 15). Integrated phone evidence and unverified paths are distinguished in the app guide and verification report. No guarantee of daily coin payouts or locked-phone background execution.
 
-Friend assistance/rainwater remain legacy-only. Lucky Draw, Poly/Go rolls and Live automation are not included. No private reward API replay, balance edits, quota changes or watch-time spoofing. Production contains no temporary WebView-debugging probe.
-
-Use https://github.com/nityanantan23/nity-mods as the single Morphe source and Recommended patches for your app. Original app APKs, account screenshots and signing keys are excluded.
+Checks: 18 Farm state checks, 14 draw state checks, 17 Java policy checks, full Shopee XAPK patch/rebuild and unchanged Belanje compatibility checks. APKs, account screenshots, signing keys and the temporary diagnostic probe are not distributed.

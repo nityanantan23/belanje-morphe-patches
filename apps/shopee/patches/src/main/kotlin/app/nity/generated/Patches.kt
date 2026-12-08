@@ -110,7 +110,7 @@ flag.writeText("1")
 }
 
 @Suppress("unused")
-val dailyPatch=patch(name="Daily reward queue at 9 AM MY",description="Allow an opt-in automatic attempt once daily after 9 AM Malaysia time, when Shopee is foreground and unlocked. Does not unlock the phone or claim invisibly.",default=true){
+val dailyPatch=patch(name="Daily reward queue (Malaysia time)",description="Run once daily after the time chosen in Nity Mods, in Malaysia time. Shopee must be visible and unlocked. Default 09:00.",default=true){
     compatibleWith(Compatibility(packageName="com.shopee.my",name="Shopee",targets=listOf(AppTarget(version="3.87.12",versionCode=38712))))
     dependsOn(app.nity.inapp.inAppEnginePatch)
     
